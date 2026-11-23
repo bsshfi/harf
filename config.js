@@ -1,8 +1,8 @@
-/* حَرف | HARF — الإعدادات العامة
+/* حرف | HARF — الإعدادات العامة
    VERSION: غيّره مع كل تحديث (ومعه CACHE في sw.js و ?v= في index.html)
    API: رابط السيرفر (harf-api) */
 var CONFIG = {
-  VERSION: '1.2.0',
+  VERSION: '1.2.1',
   SITE: 'https://harf.wamdarc.com/',
   API: 'https://harf-api.bsshfi.workers.dev',
   MAIL: 'harf@wamdarc.com'

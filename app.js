@@ -1,4 +1,4 @@
-/* حَرف | HARF — منطق التطبيق
+/* حرف | HARF — منطق التطبيق
    الرئيسية، السجل، الإعدادات، اللعبة الجماعية (تتكلم مع harf-api)، واللعب على ورقة،
    و«ملفي» (رمز ٨ أرقام + نسخة احتياطية) و«قروب اللعب». */
 (function () {
@@ -412,7 +412,7 @@
   }
   const joinURL = () => SITE + '#j=' + (G.s.game.code || '');
   async function shareJoin() {
-    const gm = G.s.game, text = 'تعال العب معنا «' + gm.name + '» في حَرف 🔤\nالكود: ' + gm.code + '\n' + joinURL();
+    const gm = G.s.game, text = 'تعال العب معنا «' + gm.name + '» في حرف 🔤\nالكود: ' + gm.code + '\n' + joinURL();
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('انسخ الرابط والكود'); } catch (e) { toast(joinURL()); }
   }
@@ -697,7 +697,7 @@
   }
   async function shareResult(id, name, rows, rounds) {
     const medal = ['🥇', '🥈', '🥉'];
-    const text = 'حَرف 🔤 ' + (id ? '#' + id + ' · ' : '') + name + '\n' + rows.map((r) => (medal[r.rank - 1] || '•') + ' ' + r.name + ': ' + r.score).join('\n') +
+    const text = 'حرف 🔤 ' + (id ? '#' + id + ' · ' : '') + name + '\n' + rows.map((r) => (medal[r.rank - 1] || '•') + ' ' + r.name + ': ' + r.score).join('\n') +
       (rounds && rounds.length ? '\nالحروف: ' + rounds.map((r) => showL(r.letter)).join(' ') : '') + '\n' + SITE;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('انسخت النتيجة'); } catch (e) { toast('ما قدرنا ننسخ'); }
@@ -1008,7 +1008,7 @@
       tiles.forEach(([ch, bg, fg, cx]) => { x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.roundRect(cx - 70, 260, 140, 140, 36); x.fill(); x.fillStyle = bg; x.beginPath(); x.roundRect(cx - 70, 248, 140, 140, 36); x.fill();
         x.fillStyle = fg; x.font = '800 96px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, cx, 330); });
       x.fillStyle = '#fff'; x.textAlign = 'center'; x.direction = 'rtl';
-      x.font = '700 64px "IBM Plex Sans Arabic",sans-serif'; x.fillText('رمز ملفي في حَرف', 540, 520);
+      x.font = '700 64px "IBM Plex Sans Arabic",sans-serif'; x.fillText('رمز ملفي في حرف', 540, 520);
       x.fillStyle = '#FFF8EE'; x.beginPath(); x.roundRect(120, 600, 840, 230, 48); x.fill();
       x.fillStyle = '#0B5F58'; x.direction = 'ltr'; x.font = '800 150px -apple-system,"SF Pro Rounded",system-ui,sans-serif'; x.fillText(fmtCode(S.prof.code), 540, 718);
       x.direction = 'rtl'; x.fillStyle = 'rgba(255,255,255,.95)'; x.font = '500 40px "IBM Plex Sans Arabic",sans-serif';
@@ -1024,7 +1024,7 @@
   }
   function restoreSheet(code, browser) {
     sheet('<h2>' + (browser ? 'اربط ألعابك بتطبيقك' : 'استرجاع ملفي') + '</h2>' +
-      '<p>' + (browser ? 'تلعب من المتصفح، وألعابك هنا محفوظة لحالها. افتح تطبيق حَرف ← الإعدادات ← «رمز ملفي»، واكتب الرمز هنا. تنضم كل ألعابك في ملف واحد.' : 'اكتب رمز ملفك (٨ أرقام). ترجع كل ألعابك وقروبك، والألعاب اللي على هالجهاز تنضاف معها.') + '</p>' +
+      '<p>' + (browser ? 'تلعب من المتصفح، وألعابك هنا محفوظة لحالها. افتح تطبيق حرف ← الإعدادات ← «رمز ملفي»، واكتب الرمز هنا. تنضم كل ألعابك في ملف واحد.' : 'اكتب رمز ملفك (٨ أرقام). ترجع كل ألعابك وقروبك، والألعاب اللي على هالجهاز تنضاف معها.') + '</p>' +
       '<input class="tin codein" id="rsCode" inputmode="numeric" maxlength="9" placeholder="--------" value="' + esc(code || '') + '">' +
       '<div class="err" id="rsErr"></div><button class="link-btn primary" id="rsGo">' + (browser ? 'اربط' : 'استرجع') + '</button>', () => {
       const inp = $('#rsCode');
@@ -1059,7 +1059,7 @@
     const data = { app: 'harf', v: VERSION, date: d.toISOString(), prof: S.prof ? { code: S.prof.code } : null, name: S.name, color: S.color, games: S.games.map((x) => { const y = Object.assign({}, x); delete y.synced; return y; }) };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const file = new File([blob], 'harf-backup-' + day + '.json', { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'نسخة حَرف الاحتياطية' }); toastLater(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'نسخة حرف الاحتياطية' }); toastLater(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     toastLater();
   }
@@ -1068,8 +1068,8 @@
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
-      let b; try { b = JSON.parse(await f.text()); } catch (e) { toast('الملف مو نسخة حَرف'); return; }
-      if (!b || b.app !== 'harf' || !Array.isArray(b.games)) { toast('الملف مو نسخة حَرف'); return; }
+      let b; try { b = JSON.parse(await f.text()); } catch (e) { toast('الملف مو نسخة حرف'); return; }
+      if (!b || b.app !== 'harf' || !Array.isArray(b.games)) { toast('الملف مو نسخة حرف'); return; }
       let added = 0;
       for (const x of b.games) {
         if (x.paper) { if (!x.pid) x.pid = 'p' + (x.created || 0).toString(36) + (x.n || ''); if (S.games.some((y) => y.paper && y.pid === x.pid)) continue; }
@@ -1158,7 +1158,7 @@
       '<button class="link-btn danger" id="gqLeave">اطلع من القروب</button>', () => {
       $('#gqCopy').onclick = async () => { try { await navigator.clipboard.writeText(g.code); toast('انسخ رمز القروب'); } catch (e) { toast(g.code); } };
       $('#gqShare').onclick = async () => {
-        const text = 'تعال قروب «' + g.name + '» في حَرف 🔤\nرمز القروب: ' + fmtCode(g.code) + '\n' + link;
+        const text = 'تعال قروب «' + g.name + '» في حرف 🔤\nرمز القروب: ' + fmtCode(g.code) + '\n' + link;
         if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(text); toast('انسخ الرابط والرمز'); } catch (e) { toast(link); }
       };
@@ -1194,8 +1194,8 @@
     $('#setSound').setAttribute('aria-checked', !!S.sound);
     $('#setVib').setAttribute('aria-checked', !!S.vib);
     $$('#setTheme button').forEach((b) => b.classList.toggle('on', b.dataset.v === (S.theme || 'auto')));
-    $('#verVal').textContent = 'v' + VERSION;
-    $('#aboutVer').textContent = 'حَرف · الإصدار ' + VERSION;
+    $('#verVal').textContent = VERSION;
+    $('#aboutVer').textContent = 'حرف | HARF — الإصدار ' + VERSION;
     $('#codeVal').innerHTML = S.prof && S.prof.code ? (S.prof.saved ? '<span class="ltr" style="font-family:var(--num)">' + fmtCode(S.prof.code) + '</span>' : '<span class="badge">احفظه</span>') : '';
     $('#grpVal').textContent = S.grp ? S.grp.name : 'ما دخلت قروب';
     $('#bakVal').textContent = S.backupAt ? 'آخر نسخة ' + fmtDate(S.backupAt) : '';
@@ -1217,11 +1217,11 @@
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', S.theme || 'auto');
     const dark = S.theme === 'dark' || (S.theme !== 'light' && lightMQ && lightMQ.matches);
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#04211F' : '#0A5953';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0A433E' : '#12897C';
   }
   if (lightMQ && lightMQ.addEventListener) lightMQ.addEventListener('change', applyTheme);
 
-  const appName = 'حرف | Harf';
+  const appName = 'حرف | HARF';
   const ABOUT_F = [
     ['👨‍👩‍👧‍👦', 'كل واحد من جهازه', 'أي أحد ينشئ لعبة، والباقين يدخلون بكود سري من ٦ أرقام أو بالباركود.'],
     ['🎡', 'عجلة الحروف', 'حرف جديد كل جولة وما يتكرر في نفس اللعبة، والحروف الصعبة اختيارية.'],
@@ -1241,12 +1241,12 @@
     });
   };
   async function shareApp() {
-    const text = 'حَرف — إنسان حيوان نبات جماد بلاد، العبوها مع العائلة كل واحد من جواله 🔤\n' + SITE;
+    const text = 'حرف — إنسان حيوان نبات جماد بلاد، العبوها مع العائلة كل واحد من جواله 🔤\n' + SITE;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('تم نسخ الرابط'); } catch (e) { toast(SITE); }
   }
   $('#setShare').onclick = shareApp;
-  $('#setContact').onclick = () => { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('حَرف — تواصل v' + VERSION); };
+  $('#setContact').onclick = () => { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('حرف — تواصل v' + VERSION); };
   $('#setPrivacy').onclick = async () => {
     let body = '';
     try {
@@ -1291,10 +1291,10 @@
     let steps = '', arrow = '';
     $('#gateInstall').hidden = true; $('#gateCopy').hidden = true;
     if (inAppBrowser()) { steps = ol(['هذا المتصفح داخل تطبيق آخر ولا يسمح بالإضافة', 'اضغط ⋯ أعلى الشاشة واختر «فتح في Safari» أو «فتح في المتصفح»', 'أو انسخ الرابط والصقه في Safari']); $('#gateCopy').hidden = false; arrow = 'top'; }
-    else if (isIOS() && iosChrome()) { steps = ol(['اضغط زر المشاركة ' + SH + ' أعلى الشاشة بجانب العنوان', 'اختر «إضافة إلى الشاشة الرئيسية» ' + ADD, 'اضغط «إضافة»، ثم افتح حَرف من أيقونته']); arrow = 'top'; }
-    else if (isIOS()) { steps = ol(['اضغط ' + DOTS + ' أسفل Safari، أو زر المشاركة ' + SH + ' إن ظهر لك مباشرة', 'اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية» ' + ADD, 'اضغط «إضافة»، ثم افتح حَرف من أيقونته']); arrow = 'bottom'; }
-    else if (deskChromium()) { if (deferredPrompt) $('#gateInstall').hidden = false; steps = ol(['اضغط أيقونة التثبيت ' + INST + ' في يمين شريط العنوان', 'أو من قائمة المتصفح ⋮ اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق»', 'اضغط «تثبيت»، ويفتح حَرف في نافذة خاصة كأي برنامج']); arrow = 'top'; }
-    else if (deskSafari()) steps = ol(['من شريط القوائم أعلى الشاشة اختر «ملف»', 'اختر «إضافة إلى Dock» ثم «إضافة»', 'افتح حَرف من Dock كأي برنامج']);
+    else if (isIOS() && iosChrome()) { steps = ol(['اضغط زر المشاركة ' + SH + ' أعلى الشاشة بجانب العنوان', 'اختر «إضافة إلى الشاشة الرئيسية» ' + ADD, 'اضغط «إضافة»، ثم افتح حرف من أيقونته']); arrow = 'top'; }
+    else if (isIOS()) { steps = ol(['اضغط ' + DOTS + ' أسفل Safari، أو زر المشاركة ' + SH + ' إن ظهر لك مباشرة', 'اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية» ' + ADD, 'اضغط «إضافة»، ثم افتح حرف من أيقونته']); arrow = 'bottom'; }
+    else if (deskChromium()) { if (deferredPrompt) $('#gateInstall').hidden = false; steps = ol(['اضغط أيقونة التثبيت ' + INST + ' في يمين شريط العنوان', 'أو من قائمة المتصفح ⋮ اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق»', 'اضغط «تثبيت»، ويفتح حرف في نافذة خاصة كأي برنامج']); arrow = 'top'; }
+    else if (deskSafari()) steps = ol(['من شريط القوائم أعلى الشاشة اختر «ملف»', 'اختر «إضافة إلى Dock» ثم «إضافة»', 'افتح حرف من Dock كأي برنامج']);
     else if (deferredPrompt) $('#gateInstall').hidden = false;
     else { steps = ol(['اضغط ⋮ أعلى المتصفح', 'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»']); arrow = 'top'; }
     $('#gateSteps').innerHTML = steps;
@@ -1302,7 +1302,7 @@
     const a = $('#gateArrow'); a.className = 'gate-arrow ' + arrow; a.hidden = !arrow;
   }
   function openGate() {
-    if (isStandalone()) { sheet('<h2>أضف حَرف إلى شاشتك</h2><p>حَرف مضاف إلى شاشتك الرئيسية ويعمل الآن كتطبيق.</p><button class="link-btn" id="instLater">إغلاق</button>', () => { $('#instLater').onclick = closeSheet; }); return; }
+    if (isStandalone()) { sheet('<h2>أضف حرف إلى شاشتك</h2><p>حرف مضاف إلى شاشتك الرئيسية ويعمل الآن كتطبيق.</p><button class="link-btn" id="instLater">إغلاق</button>', () => { $('#instLater').onclick = closeSheet; }); return; }
     closeSheet(); $('#gate').hidden = false; document.body.classList.add('gated'); renderGate();
   }
   function closeGate() { $('#gate').hidden = true; document.body.classList.remove('gated'); try { sessionStorage.setItem('harf-browse', '1'); } catch (e) {} }
@@ -1319,7 +1319,7 @@
   /* ================= البداية ================= */
   applyTheme();
   renderHome();
-  try { const prev = localStorage.getItem('harf-ver'); if (prev && prev !== VERSION) setTimeout(() => toast('تم تحديث حَرف إلى الإصدار ' + VERSION), 600); localStorage.setItem('harf-ver', VERSION); } catch (e) {}
+  try { const prev = localStorage.getItem('harf-ver'); if (prev && prev !== VERSION) setTimeout(() => toast('تم تحديث حرف إلى الإصدار ' + VERSION), 600); localStorage.setItem('harf-ver', VERSION); } catch (e) {}
   // الدخول من الباركود أو الرابط: harf.wamdarc.com/#j=123456
   const hm = /[#&]j=(\d{6})/.exec(location.hash), qm = /[#&]q=(\d{8})/.exec(location.hash);
   if (hm) { history.replaceState(null, '', location.pathname); openJoin(hm[1]); }

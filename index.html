@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>حرف | Harf</title>
-<meta name="description" content="حَرف — إنسان حيوان نبات جماد بلاد، لعبة جماعية للعائلة والأصحاب، كل واحد يلعب من جهازه">
-<meta name="theme-color" content="#0A5953">
+<title>حرف | HARF</title>
+<meta name="description" content="حرف — إنسان حيوان نبات جماد بلاد، لعبة جماعية للعائلة والأصحاب، كل واحد يلعب من جهازه">
+<meta name="theme-color" content="#12897C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="حرف | Harf">
-<meta property="og:title" content="حَرف | HARF">
+<meta name="apple-mobile-web-app-title" content="حرف | HARF">
+<meta property="og:title" content="حرف | HARF">
 <meta property="og:description" content="إنسان حيوان نبات جماد بلاد — كل واحد يلعب من جهازه">
 <meta property="og:image" content="https://harf.wamdarc.com/icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,7 +24,7 @@
 (function(){try{var s=JSON.parse(localStorage.getItem('harf')||'{}');document.documentElement.setAttribute('data-theme',s.theme||'auto');}catch(e){}})();
 </script>
 <style>
-/* ===== حَرف 1.1 — هوية ومض آرك (الشريط السفلي، الإعدادات، شعار ومض آرك) بألوان حَرف: طاولة لعب خضراء مزرقة، حجارة حروف كريمية، وبرتقالي ومض آرك ===== */
+/* ===== حرف 1.1 — هوية ومض آرك (الشريط السفلي، الإعدادات، شعار ومض آرك) بألوان حرف: طاولة لعب خضراء مزرقة، حجارة حروف كريمية، وبرتقالي ومض آرك ===== */
 :root{
   --sky1:#0A5953; --sky2:#0F7A71; --haze:#16A08F; --sand:#FAF5EA; --sand2:#F6EFE2;
   --panel:#FFFFFF; --panel2:#F7F1E6; --line:#EFE6D6; --line-2:rgba(30,50,48,.14); --sep:rgba(60,50,30,.1); --edge:#E6DAC4;
@@ -432,7 +432,7 @@ body.gated .tabs{display:none}
 .steps svg{vertical-align:-5px;display:inline-block;margin:0 2px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 92px);background:var(--toast-bg);color:var(--toast-fg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s;max-width:calc(100% - 40px);text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.18)}
 .toast.on{opacity:1}
-/* ===== حَرف 1.1: لمسات اللعبة ===== */
+/* ===== حرف 1.1: لمسات اللعبة ===== */
 .set,.big-btn,.hist,.pl,.ans,.fld,.link-btn{background:var(--panel);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge),0 10px 22px var(--gsh)}
 .fld{border-width:1.5px;-webkit-backdrop-filter:none;backdrop-filter:none}
 .fld:focus-within{border-color:var(--teal)}
@@ -469,7 +469,7 @@ body.gated .tabs{display:none}
 .av .on{border-color:var(--panel)}
 .avs .av{border-color:var(--panel)}
 .empty{margin-top:18px}
-/* ===== حَرف 1.2: ملفي وقروب اللعب ===== */
+/* ===== حرف 1.2: ملفي وقروب اللعب ===== */
 .grp{margin-top:12px;padding:6px;overflow:hidden}
 .grp-h{display:flex;align-items:center;gap:12px;width:100%;padding:10px;text-align:start;border-radius:18px}
 .grp-h .bi,.big-btn .bi{flex:none}
@@ -491,9 +491,38 @@ body.gated .tabs{display:none}
 .or::before,.or::after{content:'';flex:1;height:1px;background:var(--sep)}
 .badge{background:var(--arrow);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
 .set .val{display:flex;align-items:center;gap:6px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+
+
+/* ===== WAMD ARC · توحيد 2026-11 (لا تعدّلها لتطبيق واحد) ===== */
+/* الشريط السفلي: نفس المقاس في كل تطبيقات ومض آرك، أنزل ما يمكن فوق خط الرجوع للرئيسية.
+   فاتح في الفاتح، داكن في الداكن، والخيار المختار بلون التطبيق */
+:root{--wb-b:max(14px,calc(env(safe-area-inset-bottom,0px) - 14px));--wb-h:68px}
+.tabs{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:var(--wb-b)!important;transform:translateX(-50%)!important;width:calc(100% - 28px)!important;max-width:452px!important;height:var(--wb-h)!important;box-sizing:border-box!important;margin:0!important;padding:6px!important;gap:2px!important;border-radius:26px!important;border:1px solid rgba(20,30,50,.08)!important;background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;box-shadow:0 10px 30px rgba(30,40,60,.14)!important;color:#7a8291!important}
+.tabs button{display:flex;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;height:54px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0 2px!important;border:0!important;border-radius:20px!important;background:transparent!important;box-shadow:none!important;color:#7a8291!important;font-size:11px!important;font-weight:500!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;opacity:1!important;transform:none!important;filter:none!important}
+.tabs button svg{width:22px!important;height:22px!important;flex:none!important;filter:none!important}
+.tabs button::after,.tabs button::before{display:none!important}
+.tabs button.on{background:linear-gradient(180deg,#ff9d45,#f5841f)!important;color:#fff!important;font-weight:700!important;box-shadow:0 6px 14px rgba(245,132,31,.35)!important}
+:root[data-theme="dark"] .tabs{background:rgba(21,40,38,.92)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;color:#9aa3b5!important}
+:root[data-theme="dark"] .tabs button{color:#9aa3b5!important}
+:root[data-theme="dark"] .tabs button.on{color:#fff!important}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"] .tabs{background:rgba(21,40,38,.92)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;color:#9aa3b5!important}
+:root[data-theme="auto"] .tabs button{color:#9aa3b5!important}
+:root[data-theme="auto"] .tabs button.on{color:#fff!important}}
+/* أعلى الشاشة عند الساعة: لون التطبيق دايماً، بدون شريط فاتح ولا محتوى يمر تحت الساعة */
+.wcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:25;pointer-events:none}
+:root{--cap1:#12897C;--cap2:#0B5F58;--wtc:#12897C}
+:root[data-theme="dark"]{--cap1:#0A433E;--cap2:#04211F;--wtc:#0A433E}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--cap1:#0A433E;--cap2:#04211F;--wtc:#0A433E}}
+html{background:var(--cap1)!important}
+.top,.gtop{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='120'><g fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.5'><rect x='10' y='14' width='26' height='26' rx='7' transform='rotate(-12 23 27)'/><rect x='78' y='8' width='22' height='22' rx='6' transform='rotate(10 89 19)'/><rect x='50' y='66' width='30' height='30' rx='8' transform='rotate(-6 65 81)'/><rect x='108' y='70' width='18' height='18' rx='5' transform='rotate(14 117 79)'/></g><g fill='%23fff' fill-opacity='.16'><circle cx='30' cy='94' r='2'/><circle cx='120' cy='44' r='1.6'/><circle cx='60' cy='30' r='1.3'/></g></svg>") 0 0/140px 120px,linear-gradient(180deg,var(--cap1) 0,var(--cap2) 170px)!important}
+.wcap{background:linear-gradient(180deg,var(--cap1) 0,var(--cap2) 170px) 0 0/100% 170px no-repeat}
+/* ===== /WAMD ARC · توحيد ===== */
 </style>
 </head>
 <body>
+<div class="wcap" aria-hidden="true"></div>
 <div class="bg3" aria-hidden="true"></div>
 
 <div class="app">
@@ -501,7 +530,7 @@ body.gated .tabs{display:none}
   <section class="view on" id="v-home">
     <header class="top">
       <div class="brand">
-        <div class="bw"><h1 class="logo">حَرف</h1><span class="ltile" aria-hidden="true">ح</span></div>
+        <div class="bw"><h1 class="logo">حرف</h1><span class="ltile" aria-hidden="true">ح</span></div>
         <div class="ptitle">إنسان · حيوان · نبات · جماد · بلاد</div>
       </div>
     </header>
@@ -541,7 +570,7 @@ body.gated .tabs{display:none}
   <!-- الإعدادات -->
   <section class="view" id="v-settings">
     <header class="top">
-      <div class="brand"><div class="bw"><h1 class="logo">الإعدادات</h1></div><div class="ptitle">حَرف</div></div>
+      <div class="brand"><div class="bw"><h1 class="logo">الإعدادات</h1></div><div class="ptitle">حرف</div></div>
     </header>
     <div class="set-group">
       <h3>اللاعب</h3>
@@ -579,7 +608,7 @@ body.gated .tabs{display:none}
       </div>
     </div>
     <div class="set-group">
-      <h3>حَرف</h3>
+      <h3>حرف | HARF</h3>
       <div class="set">
         <button id="setAbout"><span class="lbl"><i class="sic" style="background:linear-gradient(135deg,#7FA6C6,#4E7AA3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></svg></i><span>حول التطبيق</span></span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="setShare"><span class="lbl"><i class="sic" style="background:linear-gradient(135deg,#FEAE47,#F0761C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></i><span>مشاركة التطبيق</span></span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
@@ -590,13 +619,12 @@ body.gated .tabs{display:none}
     <div class="set-group">
       <h3>التطبيق</h3>
       <div class="set">
-        <button id="setInstall"><span class="lbl">إضافة إلى الشاشة الرئيسية</span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
-        <button id="setUpdate"><span class="lbl">البحث عن تحديث</span><span class="val ltr" id="verVal"></span></button>
+        <button id="setInstall"><span class="lbl"><i class="sic" style="background:linear-gradient(135deg,#FF9A3D,#D9620C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></i><span>إضافة للشاشة الرئيسية</span></span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="setUpdate"><span class="lbl"><i class="sic" style="background:linear-gradient(135deg,#5AC8FA,#2C7FD6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg></i><span>البحث عن تحديثات</span></span><span class="val"><span class="ltr" id="verVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
       </div>
     </div>
     <div class="about">
       <div class="ver" id="aboutVer"></div>
-      <div>إنسان حيوان نبات جماد بلاد، للعائلة والأصحاب.</div>
       <a class="wamd" href="https://wamdarc.com" target="_blank" rel="noopener" aria-label="WAMD ARC">
         <img class="wl" src="icons/wamdarc-light.png" alt="WAMD ARC ومض ارك" width="132" height="21">
         <img class="wd" src="icons/wamdarc-dark.png" alt="WAMD ARC ومض ارك" width="132" height="21">
@@ -620,7 +648,7 @@ body.gated .tabs{display:none}
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-in">
     <img class="gate-icon" src="icons/icon-192.png" alt="" width="96" height="96">
-    <h2 class="gate-title" id="gateTitle">حَرف</h2>
+    <h2 class="gate-title" id="gateTitle">حرف</h2>
     <p class="gate-sub" id="gateSub">أضفه إلى شاشتك الرئيسية ليعمل كتطبيق كامل.</p>
     <ul class="gate-feats">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.6-.5 4.6 1.2 5 4.3"/></svg><span>العب مع جماعتك، كل واحد من جهازه</span></li>
@@ -628,7 +656,7 @@ body.gated .tabs{display:none}
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>يفتح بلمسة، بشاشة كاملة</span></li>
     </ul>
     <div id="gateSteps"></div>
-    <button class="link-btn primary" id="gateInstall" hidden>أضف حَرف إلى الشاشة الرئيسية</button>
+    <button class="link-btn primary" id="gateInstall" hidden>أضف حرف إلى الشاشة الرئيسية</button>
     <button class="link-btn" id="gateCopy" hidden>نسخ الرابط</button>
     <button class="gate-skip" id="gateSkip">تابع في المتصفح</button>
   </div>
@@ -638,10 +666,16 @@ body.gated .tabs{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div class="net" id="net" hidden>جاري الاتصال…</div>
 
-<script src="config.js?v=1.2.0"></script>
-<script src="qr.js?v=1.2.0"></script>
-<script src="app.js?v=1.2.0"></script>
+<script src="config.js?v=1.2.1"></script>
+<script src="qr.js?v=1.2.1"></script>
+<script src="app.js?v=1.2.1"></script>
 <script src="wamd-stats.js" data-app="harf"></script>
 <script src="wamd-cfg.js" data-app="harf" defer></script>
+<!-- WAMD-TC --><script>/* WAMD ARC: لون شريط الساعة (theme-color) = لون أعلى التطبيق، ويتبع الفاتح والداكن */
+(function(){var busy=0;function c(){return (getComputedStyle(document.body||document.documentElement).getPropertyValue('--wtc')||'').trim()}
+function f(){var v=c();if(!v||busy)return;busy=1;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.getAttribute('content')!==v)m.setAttribute('content',v)});busy=0}
+f();var o=new MutationObserver(f);o.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});if(document.body)o.observe(document.body,{attributes:true,attributeFilter:['class','data-pal']});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){o.observe(m,{attributes:true,attributeFilter:['content']})});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){setTimeout(f,0)})}catch(e){}})();</script><!-- /WAMD-TC -->
 </body>
 </html>
