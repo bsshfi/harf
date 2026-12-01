@@ -1,5 +1,9 @@
-/* حَرف | HARF — السيرفر (Cloudflare Worker + D1 باسم harf)
-   لعبة «إنسان حيوان نبات جماد بلاد» جماعية:
+/* حرف | HARF — السيرفر (Cloudflare Worker + D1 باسم harf)
+   ألعاب حروف وكلمات جماعية (نوع اللعبة في games.kind):
+   - harf: إنسان حيوان (الفئات + ستوب! + التصحيح بالتصويت)
+   - race: سباق الحروف (حرف + فئة، أسرع إجابة صحيحة تاخذ أكثر)
+   - emoji: خمّن بالإيموجي (أسرع واحد يحل اللغز)
+   - word: كلمة السر (٤ حروف و٦ محاولات، الكل على نفس الكلمة)
    - أي أحد ينشئ لعبة، فتاخذ رقم (#) واسم وكود سري من ٦ أرقام، والباقين يدخلون بالكود.
    - كل جهاز له مفتاح خاص (token) ما يطلع لغيره، وما أحد يشوف إجابات غيره وقت الكتابة.
    - اللعبة تنحفظ برقمها واسمها وجولاتها ونتائجها وتبقى في السجل.
@@ -7,6 +11,8 @@
    - «ملفي»: كل جهاز له ملف (رمز ٨ أرقام للاسترجاع) تنربط فيه ألعابه، و«قروب اللعب» يجمع العائلة: سجل مشترك وألعاب تطلع لهم بدون كود.
    - /stats للوحة الإدارة admin.wamdarc.com (بنفس مفتاح الإدارة، يتحقق منه عن طريق siraj-api أو ADMIN_KEY).
    الربط المطلوب: قاعدة D1 باسم DB، وربط SIRAJ بخادم سِراج (wrangler.toml). الجداول تنشأ لحالها أول مرة. */
+
+import HD from '../data.js';   // نفس بيانات التطبيق: كلمات الفئات وكلمة السر والإيموجي
 
 const ORIGINS = ['https://harf.wamdarc.com', 'https://bsshfi.github.io'];
 const MAX_PLAYERS = 10;
@@ -23,6 +29,14 @@ const ONLINE_MS = 12e3;
 const SEEN_EVERY = 10e3;
 const IDLE_GAME = 12 * 3600e3; // الكود ينتهي بعد ١٢ ساعة بدون نشاط
 const LIVE_MS = 3 * 3600e3;    // لعبة القروب تطلع «شغالة» للأفراد إذا تحركت آخر ٣ ساعات
+/* الألعاب السريعة: عد تنازلي ← لعب ← عرض الإجابات ← الجولة الجاية (لحالها) */
+const COUNT_MS = 3500;
+const KINDS = {
+  race: { rounds: [5, 10, 15], dr: 10, times: [15, 20, 30], dt: 20, reveal: 7000 },
+  emoji: { rounds: [5, 10, 15], dr: 10, times: [20, 30, 45], dt: 30, reveal: 6000 },
+  word: { rounds: [1, 3, 5], dr: 3, times: [120, 180, 300], dt: 180, reveal: 10000 }
+};
+const kindOf = (g) => (g && KINDS[g.kind] ? g.kind : 'harf');
 
 export default {
   async fetch(req, env) {
@@ -62,7 +76,8 @@ export default {
         if (!(await bump(env, 'c:' + ip, 40, 3600e3, now))) return json({ error: 'wait' }, 429);
         const me = cleanPlayer(b.player);
         if (!me.name) return json({ error: 'name' }, 400);
-        const st = cleanSettings(b.settings);
+        const kind = KINDS[b.kind] ? b.kind : 'harf';
+        const st = cleanSettings(b.settings, kind);
         let code = null;
         for (let i = 0; i < 10 && !code; i++) {
           const c = code6();
@@ -74,8 +89,8 @@ export default {
         const name = clip(b.name, 40);
         const prof = await profByTok(env, b.ptok);
         const grp = prof && prof.grp && b.group ? prof.grp : null;
-        const ins = await env.DB.prepare("INSERT INTO games (code, name, host, status, settings, created, updated, grp) VALUES (?, ?, ?, 'lobby', ?, ?, ?, ?)")
-          .bind(code, name || 'لعبة', pid, JSON.stringify(st), now, now, grp).run();
+        const ins = await env.DB.prepare("INSERT INTO games (code, name, host, status, settings, created, updated, grp, kind) VALUES (?, ?, ?, 'lobby', ?, ?, ?, ?, ?)")
+          .bind(code, name || 'لعبة', pid, JSON.stringify(st), now, now, grp, kind).run();
         const gid = ins.meta.last_row_id;
         const w = [env.DB.prepare('INSERT INTO players (id, game, token, name, color, joined, seen, ord, prof) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)').bind(pid, gid, tok, me.name, me.color, now, now, prof ? prof.id : null)];
         if (prof) w.push(env.DB.prepare('INSERT OR IGNORE INTO pgames (prof, game, player, token) VALUES (?, ?, ?, ?)').bind(prof.id, gid, pid, tok));
@@ -93,7 +108,7 @@ export default {
         const code = String(b.code || '').replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
         const g0 = code.length === 6 ? await env.DB.prepare("SELECT * FROM games WHERE code = ? AND status <> 'done' AND updated > ? ORDER BY id DESC LIMIT 1").bind(code, now - IDLE_GAME).first() : null;
         if (!g0) { await bump(env, 'j:' + ip, 12, 600e3, now); return json({ error: 'notfound' }, 404); }
-        if (b.check) return json({ ok: 1, g: g0.id, name: g0.name, status: g0.status, locked: !!g0.locked });
+        if (b.check) return json({ ok: 1, g: g0.id, name: g0.name, status: g0.status, locked: !!g0.locked, kind: kindOf(g0) });
         if (g0.locked) return json({ error: 'locked' }, 403);
         const me = cleanPlayer(b.player);
         if (!me.name) return json({ error: 'name' }, 400);
@@ -126,7 +141,7 @@ export default {
           changed = true;
         }
         if (w.length) await env.DB.batch(w);
-        if (g.status === 'play' && await maybeClose(env, g, now)) changed = true;
+        if ((g.status === 'play' || g.status === 'reveal') && await closeCheck(env, g, now)) changed = true;
         if (changed) g = await auth(env, gid, tok);
         if (rev && rev === g.rev) return json({ same: 1, now, rev: g.rev });
         return json(await fullState(env, g, now));
@@ -143,6 +158,11 @@ export default {
         }
         if (!g) return json({ error: 'auth' }, 401);
         const st = await fullState(env, g, now);
+        if (kindOf(g) !== 'harf') {
+          // الجولة الشغالة ما تطلع (فيها محاولات الباقين)
+          st.moves = ((await env.DB.prepare('SELECT round, player, n, txt, res, t FROM moves WHERE game = ? AND (round < ? OR ? = \'done\') ORDER BY round, t').bind(g.id, g.round, g.status).all()).results || []);
+          return json(st);
+        }
         const rows = (await env.DB.prepare('SELECT round, player, txt, res FROM answers WHERE game = ? ORDER BY round').bind(g.id).all()).results || [];
         st.answers = rows.map((r) => ({ round: r.round, player: r.player, txt: parse(r.txt, []), res: parse(r.res, null) }));
         return json(st);
@@ -257,6 +277,7 @@ export default {
         const r = await act(env, g, b, now);
         if (r && r.error) return json(r, r.code || 400);
         g = await auth(env, g.id, String(b.t));
+        if (kindOf(g) !== 'harf' && (g.status === 'play' || g.status === 'reveal') && await tick(env, g, now)) g = await auth(env, g.id, String(b.t));
         return json(await fullState(env, g, now));
       }
 
@@ -276,6 +297,7 @@ async function act(env, g, b, now) {
   const hostOnly = () => (isHost ? null : { error: 'host', code: 403 });
 
   if (g.pgone === 1 && b.a !== 'back') return { error: 'left', code: 403 };
+  if (kindOf(g) !== 'harf') { const k = await actKind(env, g, b, now, st, isHost, bumpRev); if (k !== undefined) return k; }
 
   switch (b.a) {
     case 'back': {   // رجع بعد ما طلع
@@ -298,7 +320,7 @@ async function act(env, g, b, now) {
     case 'settings': {
       if (!isHost) return hostOnly();
       if (g.status !== 'lobby' && g.status !== 'score') return { error: 'status' };
-      const s2 = cleanSettings(b.settings);
+      const s2 = cleanSettings(b.settings, kindOf(g));
       if (g.status === 'score') s2.rounds = Math.max(s2.rounds, g.round);
       await DB.batch([bumpRev(', settings = ?', JSON.stringify(s2))]);
       return null;
@@ -318,7 +340,7 @@ async function act(env, g, b, now) {
       if (!isHost) return hostOnly();
       if (b.player === g.pid) return { error: 'self' };
       await DB.batch([DB.prepare('UPDATE players SET gone = 2 WHERE id = ? AND game = ?').bind(String(b.player || ''), g.id), bumpRev()]);
-      if (g.status === 'play') await maybeClose(env, await authById(env, g.id, g.pid), now);
+      if (g.status === 'play') await closeCheck(env, await authById(env, g.id, g.pid), now);
       return null;
     }
     case 'leave': {
@@ -329,7 +351,7 @@ async function act(env, g, b, now) {
       }
       w.push(bumpRev());
       await DB.batch(w);
-      if (g.status === 'play') await maybeClose(env, g, now);
+      if (g.status === 'play') await closeCheck(env, g, now);
       return null;
     }
     case 'start': {
@@ -409,6 +431,232 @@ async function act(env, g, b, now) {
     }
   }
   return { error: 'action' };
+}
+
+/* ===================== الألعاب السريعة: سباق الحروف، الإيموجي، كلمة السر ===================== */
+async function closeCheck(env, g, now) { return kindOf(g) === 'harf' ? (g.status === 'play' ? maybeClose(env, g, now) : false) : tick(env, g, now); }
+
+async function actKind(env, g, b, now, st, isHost, bumpRev) {
+  const DB = env.DB, kind = kindOf(g), pr = parse(g.prompt, {});
+  const hostOnly = () => (isHost ? null : { error: 'host', code: 403 });
+  switch (b.a) {
+    case 'start': {
+      if (!isHost) return hostOnly();
+      if (g.status !== 'lobby') return { error: 'status' };
+      await startKindRound(env, g, st, now);
+      return null;
+    }
+    case 'ans': {          // سباق الحروف والإيموجي: إجابة
+      if (kind === 'word') return { error: 'action' };
+      if (g.status !== 'play' || +b.round !== g.round) return { error: 'closed', code: 409 };
+      if (now < g.starts_at - 400) return { error: 'early', code: 409 };
+      if (now > g.ends_at + 1500) return { error: 'closed', code: 409 };
+      const txt = clip(b.txt, 40), n = norm(txt);
+      if (!n) return { error: 'empty' };
+      let res = '1';
+      if (kind === 'race') {
+        if (n[0] !== norm(pr.l)) return { error: 'letter' };
+        res = HD.known(pr.c, txt) ? '1' : '0';
+      } else {
+        const E = HD.EMOJI[pr.i];
+        if (!E || !HD.match(txt, E.slice(2))) return { error: 'wrong' };
+      }
+      const t = Math.max(0, now - g.starts_at);
+      await DB.batch([
+        DB.prepare('INSERT OR IGNORE INTO moves (game, round, player, n, txt, res, t) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(g.id, g.round, g.pid, txt, res, t),
+        DB.prepare('UPDATE players SET done = 1 WHERE id = ?').bind(g.pid), bumpRev()
+      ]);
+      return null;
+    }
+    case 'guess': {        // كلمة السر: محاولة
+      if (kind !== 'word') return { error: 'action' };
+      if (g.status !== 'play' || +b.round !== g.round) return { error: 'closed', code: 409 };
+      if (now < g.starts_at - 400) return { error: 'early', code: 409 };
+      if (now > g.ends_at + 1500) return { error: 'closed', code: 409 };
+      const w = HD.wnorm(b.w);
+      if (w.length !== 4) return { error: 'len' };
+      const me = await DB.prepare('SELECT done, (SELECT COUNT(*) FROM moves WHERE game = ?1 AND round = ?2 AND player = ?3) n FROM players WHERE id = ?3').bind(g.id, g.round, g.pid).first();
+      if (!me || me.done || me.n >= 6) return { error: 'done' };
+      const pat = HD.wpat(w, pr.w), n = me.n + 1;
+      const r = await DB.prepare('INSERT OR IGNORE INTO moves (game, round, player, n, txt, res, t) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(g.id, g.round, g.pid, n, w, pat, Math.max(0, now - g.starts_at)).run();
+      if (!r.meta.changes) return { error: 'busy', code: 409 };
+      const w2 = [bumpRev()];
+      if (pat === '2222' || n >= 6) w2.push(DB.prepare('UPDATE players SET done = 1 WHERE id = ?').bind(g.pid));
+      await DB.batch(w2);
+      return null;
+    }
+    case 'rej': {          // سباق الحروف: «مو صحيحة» على كلمة مو في القاموس (وقت عرض الإجابات)
+      if (kind !== 'race') return { error: 'action' };
+      if (g.status !== 'reveal') return { error: 'status' };
+      const target = String(b.player || '');
+      if (target === g.pid) return { error: 'self' };
+      await DB.batch([b.v
+        ? DB.prepare('INSERT OR IGNORE INTO votes (game, round, player, cat, voter, v) VALUES (?, ?, ?, 0, ?, 0)').bind(g.id, g.round, target, g.pid)
+        : DB.prepare('DELETE FROM votes WHERE game = ? AND round = ? AND player = ? AND voter = ?').bind(g.id, g.round, target, g.pid), bumpRev()]);
+      return null;
+    }
+    case 'next': {         // المضيف: الجولة الجاية الحين بدل الانتظار
+      if (!isHost) return hostOnly();
+      if (g.status !== 'reveal') return { error: 'status' };
+      await advanceKind(env, g, st, now);
+      return null;
+    }
+    case 'end': {
+      if (!isHost) return hostOnly();
+      if (g.status === 'done') return null;
+      if (g.status === 'reveal') await saveKindRound(env, g);
+      await finishGame(env, g, now);
+      return null;
+    }
+  }
+  return undefined;   // باقي الأفعال (الاسم، القفل، الطرد، الخروج...) نفس اللعبة الكلاسيكية
+}
+
+/* جولة جديدة: نختار شي ما انلعب في هاللعبة */
+async function startKindRound(env, g, st, now) {
+  const kind = kindOf(g), used = String(g.used || '').split(',').filter(Boolean);
+  let prompt, key, label;
+  if (kind === 'race') {
+    const all = HD.combos().filter(([l, c]) => !used.includes(l + c));
+    const usedL = used.map((u) => u[0]);
+    const fresh = all.filter(([l]) => !usedL.includes(l));
+    const pool = fresh.length ? fresh : all.length ? all : HD.combos();
+    const [l, c] = pool[rndInt(pool.length)];
+    prompt = { l, c }; key = l + c; label = l + '|' + c;
+  } else if (kind === 'emoji') {
+    let pool = HD.EMOJI.map((_, i) => i).filter((i) => !used.includes(String(i)));
+    if (!pool.length) pool = HD.EMOJI.map((_, i) => i);
+    const i = pool[rndInt(pool.length)];
+    prompt = { i }; key = String(i); label = HD.EMOJI[i][0] + '|' + HD.EMOJI[i][2];
+  } else {
+    let pool = HD.w4().filter((w) => !used.includes(w));
+    if (!pool.length) pool = HD.w4();
+    const w = pool[rndInt(pool.length)];
+    prompt = { w }; key = w; label = HD.wshow(w);
+  }
+  const starts = now + COUNT_MS, ends = starts + (st.time || KINDS[kind].dt) * 1000;
+  const r = await env.DB.prepare("UPDATE games SET status = 'play', round = round + 1, prompt = ?, letter = ?, used = ?, starts_at = ?, ends_at = ?, rend = NULL, rev = rev + 1, updated = ? WHERE id = ? AND status = ? AND round = ?")
+    .bind(JSON.stringify(prompt), label, used.concat(key).join(','), starts, ends, now, g.id, g.status, g.round).run();
+  if (r.meta.changes) await env.DB.prepare('UPDATE players SET done = 0 WHERE game = ?').bind(g.id).run();
+}
+
+/* تحولات تلقائية: اللعب يخلص (الكل جاوب أو خلص الوقت) ← عرض الإجابات ← الجولة الجاية */
+async function tick(env, g, now) {
+  if (!g) return false;
+  if (g.status === 'play') {
+    if (now < g.starts_at) return false;
+    const ps = (await env.DB.prepare('SELECT done FROM players WHERE game = ? AND gone = 0').bind(g.id).all()).results || [];
+    const all = ps.length > 0 && ps.every((p) => p.done);
+    if (!all && now <= g.ends_at + 800) {
+      // الإيموجي: نص الوقت يطلع أول حرف للكل (نغيّر rev عشان يوصل للأجهزة، وrend وقت اللعب = علامة إن التلميح طلع)
+      if (kindOf(g) === 'emoji' && !g.rend && now >= g.starts_at + (g.ends_at - g.starts_at) / 2) {
+        const r = await env.DB.prepare("UPDATE games SET rend = 1, rev = rev + 1 WHERE id = ? AND status = 'play' AND round = ? AND rend IS NULL").bind(g.id, g.round).run();
+        return r.meta.changes > 0;
+      }
+      return false;
+    }
+    const r = await env.DB.prepare("UPDATE games SET status = 'reveal', rend = ?, rev = rev + 1, updated = ? WHERE id = ? AND status = 'play' AND round = ?")
+      .bind(now + KINDS[kindOf(g)].reveal, now, g.id, g.round).run();
+    return r.meta.changes > 0;
+  }
+  if (g.status === 'reveal' && now >= (g.rend || 0)) {
+    await advanceKind(env, g, parse(g.settings, {}), now);
+    return true;
+  }
+  return false;
+}
+async function advanceKind(env, g, st, now) {
+  await saveKindRound(env, g);
+  if (g.round >= (st.rounds || KINDS[kindOf(g)].dr)) await finishGame(env, g, now);
+  else await startKindRound(env, g, st, now);
+}
+/* نقاط الجولة تنحفظ مرة وحدة (rounds)، ومجموع كل لاعب ينحسب من الجولات (ما يتكرر لو طلبين وصلوا مع بعض) */
+async function saveKindRound(env, g) {
+  const { scores } = await kindRound(env, g);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO rounds (game, round, letter, scores) VALUES (?, ?, ?, ?)').bind(g.id, g.round, g.letter, JSON.stringify(scores)),
+    env.DB.prepare('UPDATE players SET score = (SELECT COALESCE(SUM(json_extract(r.scores, \'$."\' || players.id || \'"\')), 0) FROM rounds r WHERE r.game = players.game) WHERE game = ?').bind(g.id)
+  ]);
+}
+/* الجولة الحالية: الإجابات ونقاطها
+   سباق الحروف والإيموجي: أول إجابة صحيحة ٣، الثانية ٢، والباقي ١.
+   كلمة السر: الحل بمحاولة وحدة ٦ نقاط، وتنقص نقطة مع كل محاولة، وأسرع واحد حلّها +١. */
+async function kindRound(env, g) {
+  const kind = kindOf(g);
+  const [ps, mv, vt] = await Promise.all([
+    env.DB.prepare('SELECT id, gone FROM players WHERE game = ? AND gone <> 2 ORDER BY ord').bind(g.id).all(),
+    env.DB.prepare('SELECT player, n, txt, res, t FROM moves WHERE game = ? AND round = ? ORDER BY t, n').bind(g.id, g.round).all(),
+    env.DB.prepare('SELECT player, voter FROM votes WHERE game = ? AND round = ? AND cat = 0 AND v = 0').bind(g.id, g.round).all()
+  ]);
+  const players = ps.results || [], moves = mv.results || [], votes = vt.results || [];
+  const active = players.filter((p) => !p.gone).length;
+  const scores = {}; players.forEach((p) => { scores[p.id] = 0; });
+  if (kind === 'word') {
+    const by = {};
+    for (const m of moves) (by[m.player] = by[m.player] || []).push(m);
+    const res = Object.keys(by).map((pid) => {
+      const rows = by[pid].sort((a, b) => a.n - b.n), win = rows.find((m) => m.res === '2222');
+      return { pid, rows, solved: !!win, tries: win ? win.n : rows.length, t: win ? win.t : null, pts: win ? 7 - win.n : 0 };
+    });
+    const solved = res.filter((r) => r.solved).sort((a, b) => a.t - b.t);
+    if (solved[0]) { solved[0].pts += 1; solved[0].fast = true; }
+    res.forEach((r) => { scores[r.pid] = r.pts; });
+    return { kind, scores, word: res, moves };
+  }
+  const rej = {};
+  for (const v of votes) (rej[v.player] = rej[v.player] || []).push(v.voter);
+  // كلمة مو في القاموس تنحسب إلا إذا رفضها نص اللاعبين الثانيين أو أكثر
+  const need = Math.max(1, Math.ceil((Math.max(2, active) - 1) / 2));
+  let place = 0;
+  const answers = moves.filter((m) => m.n === 0).map((m) => {
+    const r = rej[m.player] || [], valid = m.res === '1' || r.length < need;
+    const pts = valid ? Math.max(1, 3 - place++) : 0;
+    scores[m.player] = pts;
+    return { pid: m.player, txt: m.txt, ok: m.res === '1', t: m.t, pts, rej: r.length, need, valid, voters: r };
+  });
+  return { kind, scores, answers, moves };
+}
+/* اللي يشوفه اللاعب من الجولة (بدون الحل وقت اللعب) */
+function publicPrompt(g, now) {
+  const kind = kindOf(g), pr = parse(g.prompt, null), reveal = g.status === 'reveal' || g.status === 'done';
+  if (!pr) return null;
+  if (kind === 'race') return { l: pr.l, c: pr.c };
+  if (kind === 'emoji') {
+    const E = HD.EMOJI[pr.i] || ['❓', '', ''];
+    const half = now >= g.starts_at + (g.ends_at - g.starts_at) / 2;
+    return { e: E[0], c: E[1], lens: HD.lens(E[2]), h: half || reveal ? String(E[2]).trim()[0] : null, a: reveal ? E[2] : null };
+  }
+  return { n: 4, a: reveal ? HD.wshow(pr.w) : null };
+}
+async function kindState(env, g, now, out) {
+  const kind = kindOf(g);
+  out.game.prompt = publicPrompt(g, now);
+  out.game.rend = g.status === 'reveal' ? g.rend : null;
+  if (g.status !== 'play' && g.status !== 'reveal') return;
+  const kr = await kindRound(env, g);
+  if (kind === 'word') {
+    const mine = kr.moves.filter((m) => m.player === g.pid).sort((a, b) => a.n - b.n);
+    out.mine = mine.map((m) => ({ w: m.txt, p: m.res }));
+    // الباقين: الألوان بس، بدون الحروف (إلا بعد ما تخلص الجولة)
+    const prog = {};
+    for (const m of kr.moves.slice().sort((a, b) => a.n - b.n)) (prog[m.player] = prog[m.player] || []).push(g.status === 'reveal' ? { p: m.res, w: m.txt } : { p: m.res });
+    out.prog = prog;
+    if (g.status === 'reveal') out.reveal = { word: kr.word.map((r) => ({ pid: r.pid, solved: r.solved, tries: r.tries, pts: r.pts, fast: !!r.fast })) };
+    return;
+  }
+  const mine = kr.moves.find((m) => m.player === g.pid && m.n === 0);
+  out.mine = mine ? { txt: mine.txt, ok: mine.res === '1', t: mine.t } : null;
+  if (g.status === 'reveal') {
+    const pr = parse(g.prompt, {});
+    let ex = [];
+    if (kind === 'race') {
+      const said = new Set(kr.answers.map((a) => norm(a.txt)));
+      ex = HD.words(pr.c, pr.l).filter((w) => !said.has(norm(w)));
+      for (let i = ex.length - 1; i > 0; i--) { const j = rndInt(i + 1); [ex[i], ex[j]] = [ex[j], ex[i]]; }
+      ex = ex.slice(0, 4);
+    }
+    out.reveal = { answers: kr.answers.map((a) => ({ pid: a.pid, txt: a.txt, ok: a.ok, t: a.t, pts: a.pts, rej: a.rej, need: a.need, valid: a.valid, mine: a.voters.includes(g.pid) })), examples: ex };
+  }
 }
 
 async function startRound(env, g, st, now) {
@@ -518,23 +766,25 @@ async function tagGroupGames(env, grp) {
 }
 async function liveGames(env, prof, now) {
   if (!prof.grp) return [];
-  const rows = (await env.DB.prepare("SELECT g.id, g.name, g.code, g.status, g.round, g.settings, g.locked, (SELECT COUNT(*) FROM players p WHERE p.game = g.id AND p.gone = 0) players, (SELECT player FROM pgames WHERE prof = ?1 AND game = g.id LIMIT 1) mine, (SELECT name FROM players p WHERE p.id = g.host) hostname FROM games g WHERE g.grp = ?2 AND g.status <> 'done' AND g.updated > ?3 ORDER BY g.id DESC LIMIT 5")
+  const rows = (await env.DB.prepare("SELECT g.id, g.name, g.code, g.status, g.round, g.settings, g.locked, g.kind, (SELECT COUNT(*) FROM players p WHERE p.game = g.id AND p.gone = 0) players, (SELECT player FROM pgames WHERE prof = ?1 AND game = g.id LIMIT 1) mine, (SELECT name FROM players p WHERE p.id = g.host) hostname FROM games g WHERE g.grp = ?2 AND g.status <> 'done' AND g.updated > ?3 ORDER BY g.id DESC LIMIT 5")
     .bind(prof.id, prof.grp, now - LIVE_MS).all()).results || [];
-  return rows.map((r) => ({ id: r.id, name: r.name, code: r.code, status: r.status, round: r.round, rounds: parse(r.settings, {}).rounds, players: r.players, mine: r.mine || null, host: r.hostname, locked: !!r.locked }));
+  return rows.map((r) => ({ id: r.id, name: r.name, code: r.code, status: r.status, round: r.round, rounds: parse(r.settings, {}).rounds, players: r.players, mine: r.mine || null, host: r.hostname, locked: !!r.locked, kind: KINDS[r.kind] ? r.kind : 'harf' }));
 }
 /* كل بيانات «ملفي»: ألعابي وألعاب القروب والورقة والقروب نفسه */
 async function meData(env, prof, now) {
   const DB = env.DB;
   const sel = 'FROM games g WHERE g.id IN (SELECT game FROM pgames WHERE prof = ?1) OR (?2 IS NOT NULL AND g.grp = ?2)';
-  let rows = (await DB.prepare('SELECT g.id, g.name, g.status, g.round, g.letter, g.created, g.updated, g.finished, g.results, g.settings, g.grp, g.host, g.code, g.used ' + sel + ' ORDER BY g.id DESC LIMIT 300').bind(prof.id, prof.grp).all()).results || [];
+  const cols = 'SELECT g.id, g.name, g.status, g.round, g.letter, g.created, g.updated, g.finished, g.results, g.settings, g.grp, g.host, g.code, g.used, g.kind ';
+  let rows = (await DB.prepare(cols + sel + ' ORDER BY g.id DESC LIMIT 300').bind(prof.id, prof.grp).all()).results || [];
   // ألعاب وقفت أكثر من ١٢ ساعة بدون ما تكمل: تنقفل وتنحسب نتيجتها على الجولات اللي خلصت
   const idle = rows.filter((r) => r.status !== 'done' && (r.updated || 0) < now - IDLE_GAME).slice(0, 10);
   for (const r of idle) {
     const full = await DB.prepare('SELECT *, NULL AS pid FROM games WHERE id = ?').bind(r.id).first();
     if (full.status === 'review') await finalizeRound(env, full, parse(full.settings, {}), now);
+    if (full.status === 'reveal') await saveKindRound(env, full);
     await finishGame(env, await DB.prepare('SELECT * FROM games WHERE id = ?').bind(r.id).first(), now);
   }
-  if (idle.length) rows = (await DB.prepare('SELECT g.id, g.name, g.status, g.round, g.letter, g.created, g.updated, g.finished, g.results, g.settings, g.grp, g.host, g.code, g.used ' + sel + ' ORDER BY g.id DESC LIMIT 300').bind(prof.id, prof.grp).all()).results || [];
+  if (idle.length) rows = (await DB.prepare(cols + sel + ' ORDER BY g.id DESC LIMIT 300').bind(prof.id, prof.grp).all()).results || [];
   const [links, pls, paper] = await Promise.all([
     DB.prepare('SELECT game, player, token FROM pgames WHERE prof = ?').bind(prof.id).all(),
     DB.prepare('SELECT p.game, p.id, p.name, p.color, p.score, p.prof FROM players p WHERE p.gone <> 2 AND p.game IN (SELECT g.id ' + sel + ')').bind(prof.id, prof.grp).all(),
@@ -546,7 +796,7 @@ async function meData(env, prof, now) {
     const res = parse(r.results, null), st = parse(r.settings, {});
     return {
       g: r.id, t: lk[r.id] ? lk[r.id].token : null, me: lk[r.id] ? lk[r.id].player : null, name: r.name, status: r.status, round: r.round,
-      rounds: res ? res.rounds : r.round, created: r.created, finished: r.finished, updated: r.updated, grp: r.grp, letters: r.used || '',
+      rounds: res ? res.rounds : r.round, created: r.created, finished: r.finished, updated: r.updated, grp: r.grp, letters: KINDS[r.kind] ? '' : r.used || '', kind: KINDS[r.kind] ? r.kind : 'harf',
       host: !!(lk[r.id] && lk[r.id].player === r.host), winners: res ? res.winners : [], settings: st, code: r.status === 'done' ? null : r.code,
       players: pg[r.id] || []
     };
@@ -588,10 +838,20 @@ async function fullState(env, g, now) {
     game: {
       id: g.id, name: g.name, code: g.status === 'done' ? null : g.code, status: g.status, settings: st, round: g.round, letter: g.letter, used: g.used || '',
       starts_at: g.starts_at, ends_at: g.ends_at, stop_by: g.stop_by, stop_at: g.stop_at, stop_ms: STOP_MS, rcat: g.rcat, host: g.host, locked: !!g.locked,
-      created: g.created, finished: g.finished
+      created: g.created, finished: g.finished, kind: kindOf(g)
     },
     players: ps.map((p) => ({ id: p.id, name: p.name, color: p.color, extra: p.extra, score: p.score, gone: p.gone, done: p.done, on: now - (p.seen || 0) < ONLINE_MS }))
   };
+  if (kindOf(g) !== 'harf') {
+    out.game.letter = null; out.game.used = '';   // فيها الحل (الإيموجي وكلمة السر)، ما تطلع للأجهزة
+    await kindState(env, g, now, out);
+    if (g.status === 'reveal' || g.status === 'done') {
+      out.rounds = ((await env.DB.prepare('SELECT round, letter, scores FROM rounds WHERE game = ? ORDER BY round').bind(g.id).all()).results || [])
+        .map((r) => ({ round: r.round, letter: r.letter, scores: parse(r.scores, {}) }));
+    }
+    if (g.status === 'done') out.results = parse(g.results, null);
+    return out;
+  }
   if (g.status === 'play') {
     const a = await env.DB.prepare('SELECT txt FROM answers WHERE game = ? AND round = ? AND player = ?').bind(g.id, g.round, g.pid).first();
     out.mine = a ? parse(a.txt, []) : [];
@@ -656,14 +916,7 @@ function scoreRound(letter, cats, ps, ans, votes) {
 }
 
 /* «الأسد» = «اسد» = «أسد»، و«ة» = «ه»، و«ى» = «ي»، بدون تشكيل */
-function norm(s) {
-  let x = String(s || '').toLowerCase()
-    .replace(/[ً-ٰٟـ]/g, '')
-    .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-    .replace(/[^ء-يa-z0-9]+/g, ' ').trim();
-  if (x.length > 3 && x.startsWith('ال')) x = x.slice(2);
-  return x.replace(/ /g, '');
-}
+function norm(s) { return HD.norm(s); }   // «ال» التعريف تنشال، و«أل» من أصل الكلمة تبقى (ألمانيا)
 
 /* ===================== لوحة الإدارة ===================== */
 async function stats(env, now) {
@@ -679,12 +932,14 @@ async function stats(env, now) {
     env.DB.prepare("SELECT day, n FROM daily WHERE k = 'games' ORDER BY day DESC LIMIT 30").all(),
     one('SELECT (SELECT COUNT(*) FROM profiles) profiles, (SELECT COUNT(*) FROM pgroups) groups, (SELECT COUNT(*) FROM profiles WHERE grp IS NOT NULL) inGroups, (SELECT COUNT(*) FROM ppaper) paper')
   ]);
+  const kinds = {};
+  for (const r of ((await env.DB.prepare("SELECT COALESCE(kind, 'harf') k, COUNT(*) n FROM games GROUP BY k").all()).results || [])) kinds[r.k] = r.n;
   const total = g.total || 0, players = p.total || 0;
   return {
     subs: 0, games: total, gamesToday: g.today || 0, gamesWeek: g.week || 0, finished: g.done || 0, liveGames: live.n || 0,
     players, playersToday: p.today || 0, online: online.n || 0, rounds: rounds.n || 0, avgPlayers: total ? Math.round(players / total * 10) / 10 : 0,
     recent: recent.results || [], daily: days.results || [],
-    profiles: pr.profiles || 0, groups: pr.groups || 0, inGroups: pr.inGroups || 0, paper: pr.paper || 0
+    profiles: pr.profiles || 0, groups: pr.groups || 0, inGroups: pr.inGroups || 0, paper: pr.paper || 0, kinds
   };
 }
 
@@ -751,8 +1006,12 @@ async function authById(env, gid, pid) {
     .bind(pid, gid).first();
 }
 
-function cleanSettings(s) {
+function cleanSettings(s, kind) {
   s = s || {};
+  if (KINDS[kind]) {
+    const k = KINDS[kind];
+    return { rounds: k.rounds.includes(+s.rounds) ? +s.rounds : k.dr, time: k.times.includes(+s.time) ? +s.time : k.dt };
+  }
   let cats = Array.isArray(s.cats) ? s.cats.map((c) => clip(c, 20)).filter(Boolean) : [];
   cats = cats.filter((c, i) => cats.indexOf(c) === i).slice(0, 8);
   if (cats.length < 3) cats = ['اسم', 'حيوان', 'نبات', 'جماد', 'بلاد'];
@@ -789,12 +1048,18 @@ async function ensureSchema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS pgames (prof INTEGER NOT NULL, game INTEGER NOT NULL, player TEXT NOT NULL, token TEXT NOT NULL, PRIMARY KEY (prof, game, player))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS pgames_game ON pgames (game)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ppaper (prof INTEGER NOT NULL, pid TEXT NOT NULL, data TEXT, updated INTEGER, PRIMARY KEY (prof, pid))'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS pgroups (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT NOT NULL, owner INTEGER, created INTEGER)')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS pgroups (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT NOT NULL, owner INTEGER, created INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS moves (game INTEGER NOT NULL, round INTEGER NOT NULL, player TEXT NOT NULL, n INTEGER NOT NULL, txt TEXT, res TEXT, t INTEGER, PRIMARY KEY (game, round, player, n))')
   ]);
   // أعمدة جديدة على جداول قديمة (تنضاف مرة وحدة)
   const cols = async (t) => ((await env.DB.prepare('PRAGMA table_info(' + t + ')').all()).results || []).map((c) => c.name);
   if (!(await cols('players')).includes('prof')) await env.DB.prepare('ALTER TABLE players ADD COLUMN prof INTEGER').run();
-  if (!(await cols('games')).includes('grp')) await env.DB.prepare('ALTER TABLE games ADD COLUMN grp INTEGER').run();
+  const gc = await cols('games');
+  if (!gc.includes('grp')) await env.DB.prepare('ALTER TABLE games ADD COLUMN grp INTEGER').run();
+  // 1.3: أنواع الألعاب
+  if (!gc.includes('kind')) await env.DB.prepare("ALTER TABLE games ADD COLUMN kind TEXT DEFAULT 'harf'").run();
+  if (!gc.includes('prompt')) await env.DB.prepare('ALTER TABLE games ADD COLUMN prompt TEXT').run();
+  if (!gc.includes('rend')) await env.DB.prepare('ALTER TABLE games ADD COLUMN rend INTEGER').run();
   await env.DB.batch([
     env.DB.prepare('CREATE INDEX IF NOT EXISTS players_prof ON players (prof)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS games_grp ON games (grp)')
