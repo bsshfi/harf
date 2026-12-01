@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>حرف | HARF</title>
-<meta name="description" content="حرف — ألعاب حروف وكلمات للعائلة والأصحاب: سباق الحروف، كلمة السر، خمّن بالإيموجي وغيرها. العب لحالك أو مع جماعتك، كل واحد من جهازه">
+<meta name="description" content="حرف — ألعاب حروف وكلمات للعائلة والأصدقاء: سباق الحروف، كلمة السر، خمّن بالإيموجي، ثعبان الحروف وغيرها. العب منفرداً أو مع الآخرين، كلٌّ من جهازه">
 <meta name="theme-color" content="#12897C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حرف | HARF">
 <meta property="og:title" content="حرف | HARF">
-<meta property="og:description" content="ألعاب حروف وكلمات للعائلة — لحالك أو مع جماعتك، كل واحد من جهازه">
+<meta property="og:description" content="ألعاب حروف وكلمات للعائلة — فردية أو جماعية، كلٌّ من جهازه">
 <meta property="og:image" content="https://harf.wamdarc.com/icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -469,7 +469,7 @@ body.gated .tabs{display:none}
 .av .on{border-color:var(--panel)}
 .avs .av{border-color:var(--panel)}
 .empty{margin-top:18px}
-/* ===== حرف 1.2: ملفي وقروب اللعب ===== */
+/* ===== حرف 1.2: ملفي ومجموعة اللعب ===== */
 .grp{margin-top:12px;padding:6px;overflow:hidden}
 .grp-h{display:flex;align-items:center;gap:12px;width:100%;padding:10px;text-align:start;border-radius:18px}
 .grp-h .bi,.big-btn .bi{flex:none}
@@ -699,6 +699,57 @@ body.gated .tabs{display:none}
 .set .gdrow small.warn{color:var(--dup)}
 .gd-hero{text-align:center;padding:6px 0 4px}
 .gd-hero svg{width:64px;height:64px}
+/* ===== حرف 1.5: بطاقات الألعاب الأصغر + ثعبان الحروف ===== */
+.games{gap:9px;margin-top:14px}
+.gcard{min-height:128px;padding:12px 13px 11px}
+.gcard .gi{height:44px}
+.gcard b{font-size:16.5px;margin-top:8px}
+.gcard .modes{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:7px}
+.gcard .modes span{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1.7;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:0 8px}
+.gcard .modes svg{width:12px;height:12px}
+.gi .t{width:40px;height:40px;border-radius:13px;font-size:25px;padding-top:5px}
+.gi .bolt{width:26px;height:26px;margin-inline-start:-12px;margin-top:-22px}
+.gi .bolt svg{width:15px;height:15px}
+.gi .e{font-size:29px}
+.gi .wq{grid-template-columns:repeat(4,19px);gap:3px}
+.gi .wq i{width:19px;height:19px;font-size:12.5px;border-radius:5px}
+.gi .pp{width:40px;height:40px;border-radius:13px}
+.gi .pp svg{width:25px;height:25px}
+.gi .t.sm{width:30px;height:30px;font-size:18px;border-radius:10px;padding-top:4px;margin-inline-start:-8px;margin-top:14px;color:#5C6B2F}
+.gcard.snake{background:linear-gradient(150deg,#B5C878 0%,#7E9343 55%,#5E6E30 100%);box-shadow:0 4px 0 #46521F,0 12px 24px rgba(119,138,63,.3)}
+.gcard.snake .new{color:#5E6E30}
+.gcard.harf{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}
+.gcard.harf b{margin-top:0}
+.gcard.harf .hb{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0}
+.gcard.harf .modes{margin-top:4px;padding-top:0}
+.snw{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
+.snc{font-size:12.5px;font-weight:700;color:var(--dim);flex:none;min-width:38px}
+.snt{flex:1;display:flex;justify-content:center;gap:5px;direction:rtl}
+.snt i{width:33px;height:38px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-family:var(--fun);font-weight:800;font-size:22px;padding-top:4px;background:var(--panel2);border:1.5px solid var(--line);color:var(--fg);transition:all .2s}
+.snt i.ok{background:#23A26D;border-color:#23A26D;color:#fff}
+.snt i.nx{border-color:var(--arrow);animation:snp 1.2s infinite}
+@keyframes snp{0%,100%{box-shadow:0 0 0 0 rgba(245,132,31,.35)}50%{box-shadow:0 0 0 5px rgba(245,132,31,0)}}
+.snh{flex:none;display:flex;gap:1px;font-size:18px;color:#E2483C;line-height:1}
+.snh .off{color:var(--line-2)}
+.snb{position:relative;margin:10px auto 0;display:flex;justify-content:center}
+.snb canvas{border-radius:16px;box-shadow:0 3px 0 var(--edge),0 10px 24px rgba(10,60,55,.12);touch-action:none;display:block}
+.snov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:10px}
+.snov.on{display:flex}
+.snbox{width:min(300px,94%);max-height:100%;overflow:auto;background:var(--panel);border-radius:22px;padding:16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.snbox>b{font-family:var(--num);font-size:30px;font-weight:800;color:var(--fg)}
+.snbox small{color:var(--dim);font-size:13px}
+.snbox .rec{color:var(--accent);font-weight:800}
+.snbox .link-btn{margin-top:4px}
+.snws{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0}
+.snws i{font-style:normal;background:var(--teal-soft);color:var(--teal-ink);border-radius:999px;padding:1px 10px;font-weight:700;font-size:13.5px}
+.dpad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,48px);gap:8px;justify-content:center;margin:12px auto 0;direction:ltr}
+.dpad button{border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge);display:grid;place-items:center;color:var(--teal-ink);touch-action:none}
+.dpad button svg{width:24px;height:24px}
+.dpad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.dpad [data-d="up"]{grid-column:2;grid-row:1}
+.dpad [data-d="left"]{grid-column:1;grid-row:2}
+.dpad [data-d="down"]{grid-column:2;grid-row:2}
+.dpad [data-d="right"]{grid-column:3;grid-row:2}
 /* ===== WAMD ARC · توحيد 2026-11 (لا تعدّلها لتطبيق واحد) ===== */
 /* الشريط السفلي: نفس المقاس في كل تطبيقات ومض آرك، أنزل ما يمكن فوق خط الرجوع للرئيسية.
    فاتح في الفاتح، داكن في الداكن، والخيار المختار بلون التطبيق */
@@ -742,7 +793,7 @@ html{background:var(--cap1)!important}
     <div class="games" id="gamesBox"></div>
     <button class="big-btn" id="btnJoin">
       <span class="bi" style="background:linear-gradient(135deg,#2BB3A3,#0F7A71)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span>
-      <span><b>ادخل لعبة</b><small>عندك كود من أحد؟ اكتبه أو امسح الباركود</small></span>
+      <span><b>الانضمام إلى لعبة</b><small>لديك رمز لعبة؟ اكتبه أو امسح رمز QR</small></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <div id="groupBox"></div>
@@ -761,7 +812,7 @@ html{background:var(--cap1)!important}
   <!-- نقاطي -->
   <section class="view" id="v-points">
     <header class="top">
-      <div class="brand"><div class="bw"><h1 class="logo">نقاطي</h1></div><div class="ptitle">نجومك وترتيبك مع اللي تلعب معهم</div></div>
+      <div class="brand"><div class="bw"><h1 class="logo">نقاطي</h1></div><div class="ptitle">نجومك وترتيبك بين من تلعب معهم</div></div>
     </header>
     <div id="ptsBox"></div>
   </section>
@@ -781,16 +832,16 @@ html{background:var(--cap1)!important}
     <div class="set-group">
       <h3>ملفي</h3>
       <div class="set">
-        <button id="setHandle"><span class="lbl">رمز اللاعب<small>تشاركه عشان يضيفونك للصدارة</small></span><span class="val"><span class="hid" id="handleVal" style="font-size:14.5px"></span></span></button>
-        <button id="setCode"><span class="lbl">رمز ملفي (سري)<small>يرجّع كل ألعابك على أي جهاز</small></span><span class="val" id="codeVal"></span></button>
-        <button id="setRestore"><span class="lbl">استرجاع ملفي<small>عندك رمز من جهاز ثاني؟</small></span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
-        <button id="setGroup"><span class="lbl">قروب اللعب</span><span class="val" id="grpVal"></span></button>
+        <button id="setHandle"><span class="lbl">رمز اللاعب<small>شاركه ليضيفك الآخرون إلى الصدارة</small></span><span class="val"><span class="hid" id="handleVal" style="font-size:14.5px"></span></span></button>
+        <button id="setCode"><span class="lbl">رمز ملفي (سري)<small>يستعيد كل ألعابك على أي جهاز</small></span><span class="val" id="codeVal"></span></button>
+        <button id="setRestore"><span class="lbl">استرجاع ملفي<small>لديك رمز من جهاز آخر؟</small></span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="setGroup"><span class="lbl">مجموعة اللعب</span><span class="val" id="grpVal"></span></button>
       </div>
     </div>
     <div class="set-group">
       <h3>النسخة الاحتياطية</h3>
       <div class="set" id="bakSet">
-        <button id="setBackup"><span class="lbl">حفظ نسخة احتياطية<small>ملف فيه كل سجلّك ورمز ملفك</small></span><span class="val" id="bakVal"></span></button>
+        <button id="setBackup"><span class="lbl">حفظ نسخة احتياطية<small>ملف يحتوي سجلك كاملاً ورمز ملفك</small></span><span class="val" id="bakVal"></span></button>
         <button id="setImport"><span class="lbl">استرجاع من نسخة</span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
       </div>
       <p class="set-note" id="gdNote" hidden></p>
@@ -855,8 +906,8 @@ html{background:var(--cap1)!important}
     <h2 class="gate-title" id="gateTitle">حرف</h2>
     <p class="gate-sub" id="gateSub">أضفه إلى شاشتك الرئيسية ليعمل كتطبيق كامل.</p>
     <ul class="gate-feats">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg><span>أربع ألعاب: سباق الحروف، كلمة السر، خمّن بالإيموجي، وإنسان حيوان</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.6-.5 4.6 1.2 5 4.3"/></svg><span>العب لحالك أو مع جماعتك، كل واحد من جهازه</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg><span>كل لعبة تنحفظ في السجل برقمها واسمها</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg><span>خمس ألعاب: سباق الحروف، كلمة السر، خمّن بالإيموجي، ثعبان الحروف، وإنسان حيوان</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.6-.5 4.6 1.2 5 4.3"/></svg><span>العب منفرداً أو مع الآخرين، كلٌّ من جهازه</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg><span>تُحفظ كل لعبة في السجل برقمها واسمها</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>يفتح بلمسة، بشاشة كاملة</span></li>
     </ul>
     <div id="gateSteps"></div>
@@ -868,12 +919,12 @@ html{background:var(--cap1)!important}
 </div>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="net" id="net" hidden>جاري الاتصال…</div>
+<div class="net" id="net" hidden>جارٍ الاتصال…</div>
 
-<script src="config.js?v=1.4.0"></script>
-<script src="qr.js?v=1.4.0"></script>
-<script src="data.js?v=1.4.0"></script>
-<script src="app.js?v=1.4.0"></script>
+<script src="config.js?v=1.5.0"></script>
+<script src="qr.js?v=1.5.0"></script>
+<script src="data.js?v=1.5.0"></script>
+<script src="app.js?v=1.5.0"></script>
 <script src="wamd-stats.js" data-app="harf"></script>
 <script src="wamd-cfg.js" data-app="harf" defer></script>
 <!-- WAMD-TC --><script>/* WAMD ARC: لون شريط الساعة (theme-color) = لون أعلى التطبيق، ويتبع الفاتح والداكن */

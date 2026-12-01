@@ -778,6 +778,8 @@ function paperStars(DB, prof, pid, data, now) {
       const n = HD.wordStars(tries), dn = +day;
       if (n && dn > 20000 && dn < 40000) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 'd:' + dn, n, dn * 864e5 + 9 * 3600e3));
     }
+  } else if (d && d.solo && d.kind === 'snake') {
+    w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.snakeStars(d.wordsN), +d.finished || now));
   } else if (d && d.solo && Array.isArray(d.players)) {
     const me = d.players.find((p) => !p.bot), bot = d.players.find((p) => p.bot);
     if (me && bot) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.soloStars(d.lv, +me.score || 0, +bot.score || 0), +d.finished || now));
