@@ -117,6 +117,7 @@
     document.body.classList.toggle('ingame', v === 'game' || v === 'paper' || v === 'solo');
     if (v === 'home') { renderHome(); if (Date.now() - lastSync > 30e3) syncMe(); }
     if (v === 'history') renderHistory();
+    if (v === 'points') renderPoints();
     if (v === 'settings') renderSettings();
     window.scrollTo(0, 0);
     if (v !== 'game') schedulePoll();
@@ -748,7 +749,7 @@
       podiumHTML(rows) +
       '<div class="gl tbl">' + rows.map((p) => '<div class="tr' + (p.rank === 1 && p.score ? ' lead' : '') + '"><span class="rk">' + p.rank + '</span><span class="who">' + av(p.name, p.color, 'sm') + '<b>' + esc(p.name) + '</b></span><span></span><span class="tot">' + p.score + '</span></div>').join('') + '</div>' +
       roundsGrid(s.rounds, rows, kindOf(gm)) +
-      '<p class="wait">انحفظت في السجل: <bdi>#' + gm.id + '</bdi> · ' + esc(gm.name) + '</p>' +
+      '<p class="wait">انحفظت في السجل: <bdi>#' + gm.id + '</bdi> · ' + esc(gm.name) + (() => { const me = rows.find((p) => p.id === s.me); if (!me || !(s.results && s.results.rounds)) return ''; const top = Math.max(0, ...rows.map((p) => p.score)); return '<br>خذيت ' + earnedLine(HD.rankStars(1 + rows.filter((p) => p.score > me.score).length, rows.length, top)) + ' في «نقاطي»'; })() + '</p>' +
       '<button class="link-btn primary" id="dnShare">' + IC.share + 'شارك النتيجة</button>' +
       '<div class="row2"><button class="link-btn" id="dnNew">لعبة جديدة</button><button class="link-btn" id="dnHome">الرئيسية</button></div>';
     bindTop();
@@ -1228,7 +1229,7 @@
     $('#v-solo').innerHTML = '<header class="gtop"><div class="gr"><button class="icb" id="sBack" aria-label="رجوع">' + IC.back + '</button><div class="gname"><b>' + KIND[SO.kind].name + '</b><small>لحالك ضد حرّوف · ' + LV[SO.lv].n + '</small></div><span class="rchip">انتهت</span></div>' +
       '<div class="gx"><div class="win-t">انتهت اللعبة</div><div class="win-n">' + (tie ? 'تعادل! 🤝' : meWin ? 'فزت على حرّوف! 🎉' : 'حرّوف فاز هالمرة 🤖') + '</div></div></header>' +
       podiumHTML(rows) + '<div class="gl tbl">' + rows.map((p) => '<div class="tr' + (p.rank === 1 && p.score ? ' lead' : '') + '"><span class="rk">' + p.rank + '</span><span class="who">' + av(p.name, p.color, 'sm') + '<b>' + esc(p.name) + '</b></span><span></span><span class="tot">' + p.score + '</span></div>').join('') + '</div>' +
-      '<p class="wait">' + (meWin ? (SO.lv !== 'hard' ? 'جرّب المستوى الأصعب؟' : 'بطل! حتى الصعب ما قدر عليك') : 'عيدها وخذ حقك!') + '</p>' +
+      '<p class="wait">خذيت ' + earnedLine(HD.soloStars(SO.lv, SO.me.score, SO.bot.score)) + ' في «نقاطي» · ' + (meWin ? (SO.lv !== 'hard' ? 'جرّب المستوى الأصعب؟' : 'بطل! حتى الصعب ما قدر عليك') : 'عيدها وخذ حقك!') + '</p>' +
       '<button class="link-btn primary" id="sAgain">' + IC.play + 'العب مرة ثانية</button><div class="row2"><button class="link-btn" id="sShare">' + IC.share + 'شارك</button><button class="link-btn" id="sHome">الرئيسية</button></div>';
     $('#sBack').onclick = () => { SO = null; show('home'); };
     $('#sAgain').onclick = () => { const k = SO.kind, lv = SO.lv, r = SO.rounds; soloStart(k, lv, r); };
@@ -1280,7 +1281,7 @@
       st.done = true; st.solved = p === '2222';
       const W = wdStats(); W.played++;
       if (st.solved) { W.wins++; W.dist[st.rows.length - 1]++; }
-      if (SO.mode === 'daily') { W.streak = st.solved && W.last === st.day - 1 ? W.streak + 1 : st.solved ? 1 : 0; W.best = Math.max(W.best, W.streak); W.last = st.solved ? st.day : W.last; }
+      if (SO.mode === 'daily') { W.streak = st.solved && W.last === st.day - 1 ? W.streak + 1 : st.solved ? 1 : 0; W.best = Math.max(W.best, W.streak); W.last = st.solved ? st.day : W.last; W.days = Object.assign({}, W.days, { [st.day]: st.solved ? st.rows.length : 0 }); }
       W.synced = false; clearTimeout(paperSyncT); paperSyncT = setTimeout(() => syncMe(), 2000);
       if (st.solved) { setTimeout(() => { SND.win(); confetti(); }, 650); } else SND.stop();
     } else SND.pop();
@@ -1292,7 +1293,7 @@
     const st = SO.st, W = wdStats(), box = $('#wEnd'); if (!box) return;
     const nextMs = (HD.dayNo() + 1) * 864e5 - 3 * 3600e3 - Date.now(), hh = Math.floor(nextMs / 3600e3), mm = Math.floor(nextMs % 3600e3 / 6e4);
     box.innerHTML = '<div class="gl wres"><small style="color:var(--dim)">' + (st.solved ? 'الكلمة' : 'كانت الكلمة') + '</small><div class="wword">' + HD.wshow(SO.word).split('').map((c) => '<span class="wt c2">' + esc(c) + '</span>').join('') + '</div></div>' +
-      (SO.mode === 'daily' ? '<div class="gl" style="padding:14px;margin-top:10px">' + wdStatsHTML(W) + '<p class="wait" style="margin:0">الكلمة الجاية بعد ' + hh + ' ساعة و' + mm + ' دقيقة</p></div>' : '') +
+      (SO.mode === 'daily' ? '<div class="gl" style="padding:14px;margin-top:10px">' + (st.solved ? '<p class="wait" style="margin:0 0 8px">خذيت ' + earnedLine(HD.wordStars(st.rows.length)) + ' في «نقاطي»</p>' : '') + wdStatsHTML(W) + '<p class="wait" style="margin:0">الكلمة الجاية بعد ' + hh + ' ساعة و' + mm + ' دقيقة</p></div>' : '') +
       '<button class="link-btn primary" id="wShare">' + IC.share + 'شارك نتيجتك</button>' +
       '<div class="row2"><button class="link-btn" id="wNew">' + (SO.mode === 'daily' ? 'تدريب' : 'كلمة ثانية') + '</button><button class="link-btn" id="wHome">الرئيسية</button></div>';
     $('#wShare').onclick = async () => {
@@ -1524,7 +1525,7 @@
     if (S.prof && S.prof.tok) return true;
     const r = await api('/me', { a: 'new', name: S.name, color: S.color });
     if (r.error) return false;
-    S.prof = { tok: r.tok, code: r.code, id: r.id, saved: false };
+    S.prof = { tok: r.tok, code: r.code, id: r.id, saved: false, handle: r.handle || '' };
     save();
     return true;
   }
@@ -1553,7 +1554,7 @@
   }
   function applyMe(r) {
     if (!r || !r.profile) return;
-    S.prof.code = r.profile.code; S.prof.id = r.profile.id;
+    S.prof.code = r.profile.code; S.prof.id = r.profile.id; if (r.profile.handle) S.prof.handle = r.profile.handle;
     if (!S.name && r.profile.name) { S.name = r.profile.name; S.color = r.profile.color || 0; }
     S.grp = r.group || null; S.live = r.live || [];
     S.sg = S.grp ? r.games.filter((x) => x.grp === S.grp.id) : [];
@@ -1567,10 +1568,7 @@
     }
     for (const pp of r.paper || []) {
       let d; try { d = JSON.parse(pp.data); } catch (e) { continue; }
-      if (pp.pid === 'wstats') {   // إحصائيات كلمة السر: نخلي الأكثر لعباً
-        if (d && (!S.wd || (d.played || 0) > (S.wd.played || 0))) { S.wd = Object.assign(d, { synced: true }); }
-        continue;
-      }
+      if (pp.pid === 'wstats') { if (d) mergeWd(d, true); continue; }
       if (S.games.some((x) => (x.paper || x.solo) && x.pid === pp.pid)) continue;
       d.pid = pp.pid; if (!d.solo) d.paper = true; d.synced = true; S.games.push(d);
       if (d.solo) S.soloN = Math.max(S.soloN || 0, d.n || 0); else S.paperN = Math.max(S.paperN || 0, d.n || 0);
@@ -1667,9 +1665,38 @@
     return r;
   }
   /* نسخة احتياطية: ملف فيه كل سجلّك ورمز ملفك */
+  /* إحصائيات كلمة السر من جهاز ثاني أو نسخة: نخلي الأكثر لعباً، وأيام «كلمة اليوم» تنجمع من الاثنين */
+  function mergeWd(d, fromServer) {
+    const loc = S.wd, base = !loc || (d.played || 0) > (loc.played || 0) ? Object.assign({}, d) : loc;
+    const days = Object.assign({}, d.days || {}, (loc && loc.days) || {});
+    base.days = days;
+    base.synced = fromServer && base !== loc && Object.keys(days).length === Object.keys(d.days || {}).length;
+    if (!fromServer) base.synced = false;
+    S.wd = base;
+  }
+  function backupData() {
+    const d = new Date();
+    return { app: 'harf', v: VERSION, date: d.toISOString(), prof: S.prof ? { code: S.prof.code } : null, name: S.name, color: S.color, wd: S.wd ? Object.assign({}, S.wd, { synced: undefined }) : null, games: S.games.map((x) => { const y = Object.assign({}, x); delete y.synced; return y; }) };
+  }
+  /* دمج نسخة (ملف أو درايف) مع اللي عندي: الألعاب الناقصة تنضاف، ورمز الملف يسترجع لو مختلف */
+  async function mergeBackup(b, withProf) {
+    let added = 0;
+    for (const x of b.games || []) {
+      if (!x || typeof x !== 'object') continue;
+      if (x.paper || x.solo) { if (!x.pid) x.pid = 'p' + (x.created || 0).toString(36) + (x.n || ''); if (S.games.some((y) => (y.paper || y.solo) && y.pid === x.pid)) continue; }
+      else if (!x.g || hist(x.g)) continue;
+      x.synced = false; S.games.push(x); added++;
+    }
+    if (added) S.games.sort((a, c) => (c.created || 0) - (a.created || 0));
+    if (!S.name && b.name) { S.name = b.name; S.color = b.color || 0; }
+    if (b.wd) mergeWd(b.wd, false);
+    save();
+    if (withProf && b.prof && b.prof.code && (!S.prof || S.prof.code !== b.prof.code)) { const r = await restoreCode(b.prof.code); if (r.error && r.error !== 'nocode') toast(errText(r.error)); }
+    return added;
+  }
   async function exportBackup() {
     const d = new Date(), day = d.toISOString().slice(0, 10);
-    const data = { app: 'harf', v: VERSION, date: d.toISOString(), prof: S.prof ? { code: S.prof.code } : null, name: S.name, color: S.color, wd: S.wd || null, games: S.games.map((x) => { const y = Object.assign({}, x); delete y.synced; return y; }) };
+    const data = backupData();
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const file = new File([blob], 'harf-backup-' + day + '.json', { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'نسخة حرف الاحتياطية' }); toastLater(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -1683,22 +1710,323 @@
       const f = inp.files && inp.files[0]; if (!f) return;
       let b; try { b = JSON.parse(await f.text()); } catch (e) { toast('الملف مو نسخة حرف'); return; }
       if (!b || b.app !== 'harf' || !Array.isArray(b.games)) { toast('الملف مو نسخة حرف'); return; }
-      let added = 0;
-      for (const x of b.games) {
-        if (x.paper || x.solo) { if (!x.pid) x.pid = 'p' + (x.created || 0).toString(36) + (x.n || ''); if (S.games.some((y) => (y.paper || y.solo) && y.pid === x.pid)) continue; }
-        else if (!x.g || hist(x.g)) continue;
-        x.synced = false; S.games.push(x); added++;
-      }
-      if (!S.name && b.name) { S.name = b.name; S.color = b.color || 0; }
-      if (b.wd && (!S.wd || (b.wd.played || 0) > (S.wd.played || 0))) S.wd = Object.assign(b.wd, { synced: false });
-      save();
-      if (b.prof && b.prof.code && (!S.prof || S.prof.code !== b.prof.code)) { const r = await restoreCode(b.prof.code); if (r.error && r.error !== 'nocode') toast(errText(r.error)); }
+      const added = await mergeBackup(b, true);
       await syncMe();
       toast(added ? 'رجعت ' + added + ' لعبة من النسخة' : 'كل ألعاب النسخة موجودة عندك');
       renderSettings();
     };
     inp.click();
   }
+
+  /* ================= نقاطي: النجوم ⭐ والصدارة ورمز اللاعب =================
+     النجوم تنحسب بنفس القواعد في data.js (التطبيق والسيرفر):
+     الجماعية حسب ترتيبك، لحالك حسب النتيجة والمستوى، وكلمة اليوم حسب المحاولات. */
+  const RANKN = ['الأول', 'الثاني', 'الثالث'];
+  const STAR = '⭐';
+  const handle = () => (S.prof && S.prof.handle) || '';
+  function myEntries() {
+    const out = [];
+    for (const h of S.games) {
+      if (h.paper) continue;
+      if (h.solo) {
+        const me = (h.players || []).find((p) => !p.bot), bot = (h.players || []).find((p) => p.bot);
+        if (!me || !bot) continue;
+        out.push({ type: 'solo', h, kind: kindOf(h), t: h.finished || h.created || 0, stars: HD.soloStars(h.lv, me.score, bot.score), res: me.score > bot.score ? 'win' : me.score === bot.score ? 'tie' : 'loss', score: me.score, other: bot.score });
+        continue;
+      }
+      if (h.status !== 'done' || !h.rounds || h.kicked) continue;
+      const ps = h.players || [], me = ps.find((p) => p.id === h.me);
+      if (!me) continue;
+      const top = Math.max(0, ...ps.map((p) => p.score)), rank = 1 + ps.filter((p) => p.score > me.score).length;
+      out.push({ type: 'multi', h, kind: kindOf(h), t: h.finished || h.created || 0, stars: HD.rankStars(rank, ps.length, top), rank, n: ps.length, top, score: me.score, with: ps.filter((p) => p.id !== h.me) });
+    }
+    const days = (S.wd && S.wd.days) || {};
+    for (const d of Object.keys(days)) out.push({ type: 'daily', kind: 'word', day: +d, t: +d * 864e5 + 9 * 3600e3, tries: days[d], stars: HD.wordStars(days[d]) });
+    return out.sort((a, b) => b.t - a.t);
+  }
+  const sumStars = (E) => E.reduce((n, e) => n + e.stars, 0);
+  const starsTxt = (n) => (n > 0 ? '+' : '') + n;
+  let bdScope = 'all', peAll = false;
+  function renderPoints() {
+    const E = myEntries(), total = sumStars(E), week = sumStars(E.filter((e) => e.t >= Date.now() - 7 * 864e5)), L = HD.level(total);
+    const pct = L.next ? Math.max(3, Math.round(100 * (total - L.from) / (L.to - L.from))) : 100;
+    const list = peAll ? E : E.slice(0, 15);
+    $('#ptsBox').innerHTML =
+      '<div class="gl lvc"><div class="lvt"><span class="lvtile">' + showL(L.l) + '</span><small>المستوى ' + L.i + '</small></div>' +
+        '<div class="lvm"><div class="st"><b class="ltr">' + total + '</b><span>نجمة ' + STAR + '</span></div>' + (week ? '<span class="wk">+' + week + ' آخر ٧ أيام</span>' : '') +
+        '<div class="lvbar"><i style="width:' + pct + '%"></i></div><small>' + (L.next ? 'باقي ' + (L.to - total) + ' نجمة على مستوى «' + showL(L.next) + '»' : 'وصلت آخر مستوى «ي» 👑') + '</small></div></div>' +
+      '<div class="gl idc"><span class="k"><small>رمز اللاعب</small><span class="hid" id="ptHandle">' + (handle() || '…') + '</span></span>' +
+        '<button class="icb2" id="ptCopy" aria-label="نسخ الرمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>' +
+        '<button class="icb2" id="ptShare" aria-label="مشاركة الرمز">' + IC.share + '</button></div>' +
+      '<div class="gl brd"><div class="brh"><h2>الصدارة</h2><span class="seg" id="bdSeg"><button data-v="week" class="' + (bdScope === 'week' ? 'on' : '') + '">آخر ٧ أيام</button><button data-v="all" class="' + (bdScope === 'all' ? 'on' : '') + '">الكل</button></span></div>' +
+        '<div id="ptBoard"></div><button class="link-btn" id="ptAdd">' + IC.group + 'أضف أحد برمزه</button></div>' +
+      '<button class="link-btn" id="ptRules">كيف أجمع النجوم؟</button>' +
+      '<div class="sech"><span>ألعابي ونجومي</span>' + (E.length > 15 ? '<button id="peMore">' + (peAll ? 'أقل' : 'الكل (' + E.length + ')') + '</button>' : '') + '</div>' +
+      (list.length ? list.map((e, i) => peRow(e, i)).join('') : '<div class="gl empty" style="margin-top:8px">ما جمعت نجوم للحين. العب أي لعبة لحالك أو مع جماعتك وتطلع هنا.</div>');
+    $('#ptCopy').onclick = () => copyHandle();
+    $('#ptShare').onclick = () => shareHandle();
+    $$('#bdSeg button').forEach((b) => (b.onclick = () => { bdScope = b.dataset.v; $$('#bdSeg button').forEach((x) => x.classList.toggle('on', x === b)); drawBoard(); }));
+    $('#ptAdd').onclick = () => addFriendSheet('');
+    $('#ptRules').onclick = rulesSheet;
+    if ($('#peMore')) $('#peMore').onclick = () => { peAll = !peAll; renderPoints(); };
+    $$('.pe[data-i]').forEach((b) => (b.onclick = () => { const e = list[+b.dataset.i]; if (e && e.h) openHist(e.h); }));
+    drawBoard();
+    loadBoard();
+  }
+  function peRow(e, i) {
+    const K = KIND[e.kind] || KIND.harf;
+    let title, sub, tag;
+    if (e.type === 'daily') {
+      title = 'كلمة اليوم'; sub = (e.tries ? 'حليتها بـ' + plural(e.tries, 'محاولة وحدة', 'محاولتين', 'محاولات', 'محاولة') : 'ما حليتها') + ' · ' + fmtDate(e.t); tag = '';
+    } else if (e.type === 'solo') {
+      title = K.name + ' ضد حرّوف'; sub = (e.res === 'win' ? 'فزت' : e.res === 'tie' ? 'تعادل' : 'خسرت') + ' · أنت ' + e.score + ' وحرّوف ' + e.other + ' · ' + (LV[e.h.lv] ? LV[e.h.lv].n : '') + ' · ' + fmtDate(e.t); tag = e.res === 'win' ? 'فزت' : '';
+    } else {
+      const w = e.with.map((p) => p.name);
+      title = e.h.name || K.name; sub = (w.length ? 'مع ' + w.slice(0, 3).join('، ') + (w.length > 3 ? ' +' + (w.length - 3) : '') : 'لحالك') + ' · ' + fmtDate(e.t);
+      tag = e.n > 1 && e.top ? (RANKN[e.rank - 1] || 'المركز ' + e.rank) : '';
+    }
+    return '<button class="pe"' + (e.h ? ' data-i="' + i + '"' : '') + '><span class="ki ' + e.kind + '">' + K.em + '</span><span class="w"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' +
+      '<span class="sv' + (e.stars ? '' : ' z') + '"><b>' + starsTxt(e.stars) + ' ' + STAR + '</b><small>' + esc(tag) + '</small></span></button>';
+  }
+  async function loadBoard() {
+    if (!navigator.onLine) return;
+    if (!(await ensureProfile())) return;
+    const r = await api('/me', { a: 'board', tok: ptok() });
+    if (r.error) { if (r.error === 'auth') { S.prof = null; save(); } return; }
+    applyBoard(r);
+  }
+  function applyBoard(r) {
+    S.board = { at: Date.now(), rows: r.board || [] };
+    if (r.handle && S.prof) S.prof.handle = r.handle;
+    save();
+    if (current === 'points') { drawBoard(); const h = $('#ptHandle'); if (h) h.textContent = handle() || '…'; }
+    if (current === 'settings') renderSettings();
+  }
+  function drawBoard() {
+    const el = $('#ptBoard'); if (!el) return;
+    const B = (S.board && S.board.rows) || [];
+    if (!B.length) { el.innerHTML = '<div class="brempty">' + (navigator.onLine ? 'لحظة…' : 'تحتاج نت عشان تشوف الصدارة') + '</div>'; return; }
+    const key = bdScope === 'week' ? 'week' : 'stars';
+    const rows = B.slice().sort((a, b) => b[key] - a[key] || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    let rank = 0, prev = null;
+    el.innerHTML = rows.map((r, i) => {
+      if (r[key] !== prev) { rank = i + 1; prev = r[key]; }
+      const md = r[key] && rank <= 3 ? MEDAL[rank - 1] : rank;
+      const rel = r.me ? '' : r.rel === 'group' ? 'القروب' : r.rel === 'friend' ? 'أضفته' : '';
+      return '<button class="br' + (r.me ? ' me' : '') + '" data-id="' + r.id + '"><span class="rk' + (typeof md === 'string' ? ' m' : '') + '">' + md + '</span>' + av(r.name, r.color, 'sm') +
+        '<span class="nm"><b>' + esc(r.me ? 'أنت' : r.name) + (rel ? '<span class="rel">' + rel + '</span>' : '') + '</b><small><span class="hid" style="font-size:11.5px;font-weight:600;color:var(--faint)">' + esc(r.handle) + '</span></small></span>' +
+        '<span class="ss"><span class="ltr">' + r[key] + '</span><i>' + STAR + '</i></span></button>';
+    }).join('') + (rows.length < 2 ? '<div class="brempty">العب مع أحد، أو أضفه برمزه، ويطلع هنا معك.</div>' : '');
+    $$('.br', el).forEach((b) => (b.onclick = () => personSheet(rows.find((r) => r.id === +b.dataset.id))));
+  }
+  function personSheet(r) {
+    if (!r) return;
+    if (r.me) { shareHandle(); return; }
+    const L = HD.level(r.stars);
+    sheet('<div class="ab-hero">' + av(r.name, r.color, 'lg') + '<h2>' + esc(r.name) + '</h2><div class="v"><span class="hid" style="font-size:15px">' + esc(r.handle) + '</span></div></div>' +
+      '<div class="wstat" style="grid-template-columns:repeat(3,1fr)"><span><b>' + r.stars + '</b><span>نجمة</span></span><span><b>' + r.week + '</b><span>آخر ٧ أيام</span></span><span><b>' + showL(L.l) + '</b><span>المستوى ' + L.i + '</span></span></div>' +
+      (r.friend ? '<button class="link-btn danger" id="pfDel">شيله من صدارتي</button>' : '') + '<button class="link-btn" id="pfOk">تم</button>', () => {
+      $('#pfOk').onclick = closeSheet;
+      if ($('#pfDel')) $('#pfDel').onclick = async () => { const x = await api('/me', { a: 'unfriend', tok: ptok(), id: r.id }); closeSheet(); if (!x.error) applyBoard(x); };
+    });
+  }
+  function addFriendSheet(pre) {
+    sheet('<h2>أضف أحد برمزه</h2><p>اكتب رمز اللاعب اللي يطلع له في «نقاطي»، ويطلع كل واحد فيكم في صدارة الثاني.</p>' +
+      '<input class="tin hin" id="afIn" maxlength="14" placeholder="HARF-AC-2641" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(pre || '') + '">' +
+      '<div class="err" id="afErr"></div><button class="link-btn primary" id="afGo">أضف</button>', () => {
+      const inp = $('#afIn');
+      inp.addEventListener('input', () => { const p = inp.selectionStart; inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); try { inp.setSelectionRange(p, p); } catch (e) {} $('#afErr').textContent = ''; });
+      $('#afGo').onclick = async (ev) => {
+        const btn = ev.currentTarget, v = inp.value.trim();
+        if (!/^(HARF-?)?[A-Z]{2}-?\d{4}$/.test(v)) { $('#afErr').textContent = 'الرمز مثل HARF-AC-2641'; return; }
+        btn.disabled = true;
+        if (!(await ensureProfile())) { btn.disabled = false; $('#afErr').textContent = errText('net'); return; }
+        const r = await api('/me', { a: 'friend', tok: ptok(), handle: v });
+        btn.disabled = false;
+        if (r.error) { $('#afErr').textContent = { nohandle: 'ما لقينا لاعب بهالرمز', selfhandle: 'هذا رمزك أنت 😄', handle: 'الرمز مثل HARF-AC-2641' }[r.error] || errText(r.error); return; }
+        applyBoard(r); closeSheet(); SND.ding();
+        const p = (r.board || []).find((x) => x.id === r.added); toast(p ? 'انضاف ' + p.name + ' لصدارتك' : 'انضاف');
+      };
+      if (!pre) setTimeout(() => inp.focus(), 250);
+    });
+  }
+  function rulesSheet() {
+    sheet('<h2>كيف أجمع النجوم؟ ' + STAR + '</h2>' +
+      '<div class="flabel">مع جماعتك</div><ul class="rules"><li>الأول<b>10 ' + STAR + '</b></li><li>الثاني<b>6 ' + STAR + '</b></li><li>الثالث<b>4 ' + STAR + '</b></li><li>الباقي، أو لعبت لحالك فيها<b>2 ' + STAR + '</b></li></ul>' +
+      '<div class="flabel">لحالك ضد حرّوف</div><ul class="rules"><li>فزت على السهل / المتوسط / الصعب<b>3 / 5 / 8 ' + STAR + '</b></li><li>تعادل<b>2 ' + STAR + '</b></li><li>خسرت<b>1 ' + STAR + '</b></li></ul>' +
+      '<div class="flabel">كلمة اليوم</div><ul class="rules"><li>حليتها بمحاولة وحدة<b>6 ' + STAR + '</b></li><li>وكل محاولة زيادة تنقص نجمة</li></ul>' +
+      '<p>كل ' + HD.STEP + ' نجمة مستوى جديد، والمستويات بالحروف من «أ» إلى «ي».</p><button class="link-btn primary" id="ruOk">تم</button>', () => { $('#ruOk').onclick = closeSheet; });
+  }
+  async function copyHandle() {
+    if (!handle()) { toast('الرمز يطلع بعد ثواني'); loadBoard(); return; }
+    try { await navigator.clipboard.writeText(handle()); toast('انسخ الرمز ' + handle()); } catch (e) { toast(handle()); }
+  }
+  async function shareHandle() {
+    if (!handle()) { toast('الرمز يطلع بعد ثواني'); loadBoard(); return; }
+    const text = 'أضفني في حرف 🔤 رمزي: ' + handle() + '\n' + SITE + '#u=' + handle();
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('انسخ الرمز والرابط'); } catch (e) { toast(handle()); }
+  }
+  /* النجوم اللي خذيتها من لعبة (تطلع في شاشة النهاية) */
+  function earnedLine(n) { return n ? '<span class="earn">' + starsTxt(n) + ' ' + STAR + '</span>' : ''; }
+
+  /* ================= Google Drive: نسخة تلقائية في درايفك =================
+     صلاحية drive.file فقط: حرف يشوف الملفات اللي أنشأها هو بس، في مجلد «حرف HARF».
+     الدخول بتحويل الصفحة نفسها لقوقل والرجوع (أضمن طريقة على الآيفون من الشاشة الرئيسية). */
+  const GCID = CONFIG.GCID || '';
+  const GD = { API: 'https://www.googleapis.com/drive/v3', UP: 'https://www.googleapis.com/upload/drive/v3', SCOPE: 'https://www.googleapis.com/auth/drive.file', TK: 'harf-gd-token', ST: 'harf-gd-state', DIRTY: 'harf-gd-dirty' };
+  const gdOn = () => !!(S.drive && S.drive.on);
+  const gdReady = () => !!GCID;
+  function gdToken() { try { const t = JSON.parse(localStorage.getItem(GD.TK) || 'null'); return t && t.exp > Date.now() + 60000 ? t.v : null; } catch (e) { return null; } }
+  const gdDirty = () => { try { return +localStorage.getItem(GD.DIRTY) || 0; } catch (e) { return 0; } };
+  let gdSyncing = false, gdTimer = null, gdNeedTap = false;
+  // أي تغيير في السجل أو النتائج = نسخة جديدة لدرايف
+  const bkSig = () => S.games.length + '|' + S.games.map((x) => (x.g || x.pid) + (x.status || '') + (x.finished || '')).join(',').length + '|' + ((S.wd && S.wd.played) || 0) + '|' + S.name;
+  let lastSig = bkSig();
+  function gdWatch() {
+    const sg = bkSig(); if (sg === lastSig) return; lastSig = sg;
+    if (gdSyncing || !gdOn()) return;
+    try { if (!gdDirty()) localStorage.setItem(GD.DIRTY, String(Date.now())); } catch (e) {}
+    if (gdToken()) { clearTimeout(gdTimer); gdTimer = setTimeout(() => gdSync(false), 4000); }
+  }
+  setInterval(gdWatch, 5000);
+  const gdRedirect = () => location.origin + location.pathname.replace(/index\.html$/, '');
+  function gdAuth(silent) {
+    if (!gdReady()) return;
+    const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem(GD.ST, JSON.stringify({ st, silent: !!silent, at: Date.now() })); } catch (e) {}
+    const q = new URLSearchParams({ client_id: GCID, redirect_uri: gdRedirect(), response_type: 'token', scope: GD.SCOPE, include_granted_scopes: 'true', state: st });
+    if (silent) q.set('prompt', 'none');
+    if (S.drive && S.drive.email) q.set('login_hint', S.drive.email);
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + q.toString());
+  }
+  // الرجوع من قوقل: #access_token=…&state=… أو #error=…
+  const gdReturn = (() => {
+    if (!/[#&]state=/.test(location.hash)) return null;
+    const p = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(GD.ST) || 'null'); localStorage.removeItem(GD.ST); } catch (e) {}
+    if (!saved || saved.st !== p.get('state')) return { error: 'state' };
+    if (p.get('error')) return { error: p.get('error'), silent: saved.silent };
+    if (!(p.get('scope') || '').split(' ').includes(GD.SCOPE)) return { error: 'scope', silent: saved.silent };
+    try { localStorage.setItem(GD.TK, JSON.stringify({ v: p.get('access_token'), exp: Date.now() + (+p.get('expires_in') || 3600) * 1000 })); } catch (e) {}
+    return { ok: true, silent: saved.silent };
+  })();
+  async function gdFetch(url, opt) {
+    const tk = gdToken(); if (!tk) { const e = new Error('auth'); e.auth = true; throw e; }
+    opt = opt || {}; opt.headers = Object.assign({ Authorization: 'Bearer ' + tk }, opt.headers || {});
+    const r = await fetch(url, opt);
+    if (r.status === 401) { try { localStorage.removeItem(GD.TK); } catch (e) {} const e = new Error('auth'); e.auth = true; throw e; }
+    if (!r.ok) throw new Error('drive ' + r.status);
+    return r;
+  }
+  const gdJSON = (url, opt) => gdFetch(url, opt).then((r) => r.json());
+  async function gdUpload(meta, text, id) {
+    const b = 'harf' + Math.random().toString(36).slice(2);
+    const body = new Blob(['--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n', text, '\r\n--' + b + '--']);
+    return gdJSON(GD.UP + '/files' + (id ? '/' + id : '') + '?uploadType=multipart&fields=id', { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
+  }
+  async function gdFolder() {
+    if (S.drive.folder) { try { const f = await gdJSON(GD.API + '/files/' + S.drive.folder + '?fields=id,trashed'); if (!f.trashed) return f.id; } catch (e) { if (e.auth) throw e; } }
+    const q = "appProperties has { key='harf' and value='root' } and trashed=false";
+    const r = await gdJSON(GD.API + '/files?spaces=drive&fields=files(id)&q=' + encodeURIComponent(q));
+    let id = r.files && r.files[0] && r.files[0].id;
+    if (!id) id = (await gdJSON(GD.API + '/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'حرف HARF', mimeType: 'application/vnd.google-apps.folder', appProperties: { harf: 'root' } }) })).id;
+    S.drive.folder = id; save();
+    return id;
+  }
+  // المزامنة: ننزّل النسخة اللي في درايف وندمجها، ثم نرفع اللي عندنا
+  async function gdSync(manual, first) {
+    if (gdSyncing || !gdOn()) return;
+    if (!navigator.onLine) { if (manual) toast('ما فيه اتصال'); return; }
+    if (!gdToken()) { if (manual) gdAuth(false); return; }
+    gdSyncing = true; clearTimeout(gdTimer); renderDrive();
+    const dirtyAt = gdDirty();
+    let added = 0;
+    try {
+      if (manual) toast('يحفظ في Google Drive…', 60000);
+      const folder = await gdFolder();
+      const q = "'" + folder + "' in parents and trashed=false and appProperties has { key='harf' and value='data' }";
+      const files = (await gdJSON(GD.API + '/files?fields=files(id)&q=' + encodeURIComponent(q))).files || [];
+      const dataF = files[0];
+      if (dataF) {
+        const remote = await gdJSON(GD.API + '/files/' + dataF.id + '?alt=media');
+        if (remote && remote.app === 'harf') added = await mergeBackup(remote, !!first);
+      }
+      await gdUpload(dataF ? { name: 'harf-backup.json' } : { name: 'harf-backup.json', parents: [folder], appProperties: { harf: 'data' } }, JSON.stringify(backupData()), dataF && dataF.id);
+      S.drive.lastSync = Date.now(); save(); lastSig = bkSig();
+      try { if (gdDirty() === dirtyAt) localStorage.removeItem(GD.DIRTY); } catch (e) {}
+      gdNeedTap = false;
+      if (added) { toast('رجعت ' + added + ' لعبة من درايف'); syncMe(); }
+      else if (manual) toast('انحفظت في Google Drive ✓');
+    } catch (e) {
+      if (e.auth) { gdNeedTap = true; if (manual) gdAuth(false); }
+      else toast('ما قدرنا نحفظ في درايف، نجرّب بعدين', 4000);
+    } finally {
+      gdSyncing = false; renderDrive();
+    }
+  }
+  async function gdAccount() {
+    try { const r = await gdJSON(GD.API + '/about?fields=user(emailAddress,displayName)'); if (r.user) { S.drive.email = r.user.emailAddress || ''; save(); renderDrive(); } } catch (e) {}
+  }
+  const DRIVE_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 3.5h7.6l5.7 9.9h-7.6z" fill="#FFBA00"/><path d="M8.2 3.5 2.5 13.4 6.3 20l5.7-9.9z" fill="#00AC47"/><path d="M6.3 20h11.4l3.8-6.6H10.1z" fill="#2684FC"/></svg>';
+  function gdAgo(ts) { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'الحين' : m < 60 ? 'قبل ' + m + ' دقيقة' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' ساعة' : fmtDate(ts); }
+  function renderDrive() {
+    const set = $('#bakSet'); if (!set) return;
+    $$('.gdrow', set).forEach((x) => x.remove());
+    const note = $('#gdNote');
+    if (!gdReady()) { note.hidden = true; return; }
+    const on = gdOn(), tk = gdToken(), pend = (gdDirty() && !tk) || gdNeedTap;
+    let h;
+    if (!on) h = '<button class="gdrow" id="gdConnect"><span class="lbl">' + DRIVE_ICON + '<span>نسخة تلقائية في Google Drive</span></span><span class="val">' + IC.chev + '</span></button>';
+    else h = '<div class="gdrow"><span class="lbl">' + DRIVE_ICON + '<span>' + esc(S.drive.email || 'Google Drive') + '<small class="' + (pend ? 'warn' : '') + '">' + (gdSyncing ? 'يحفظ الحين…' : pend ? 'فيه تغييرات تنتظر، اضغط «احفظ الحين»' : S.drive.lastSync ? 'آخر حفظ ' + gdAgo(S.drive.lastSync) : 'ما انحفظ للحين') + '</small></span></span></div>' +
+      '<button class="gdrow" id="gdNow"' + (gdSyncing ? ' disabled' : '') + '><span class="lbl">احفظ الحين</span><span class="val">' + IC.chev + '</span></button>' +
+      '<button class="gdrow" id="gdOff"><span class="lbl" style="color:var(--bad)">فك ربط درايف</span></button>';
+    set.insertAdjacentHTML('afterbegin', h);
+    note.hidden = false;
+    note.textContent = on ? 'كل ما تخلص لعبة تنحفظ نسختك في مجلد «حرف HARF» في درايفك، وترجع لحالها لو ربطت نفس الحساب في جهاز ثاني.' : 'اربط حسابك في Google ويحفظ حرف نسختك لحاله، وترجع لك على أي جهاز (آيفون أو أندرويد).';
+    if ($('#gdConnect')) $('#gdConnect').onclick = () => {
+      if (!navigator.onLine) { toast('ما فيه اتصال'); return; }
+      sheet('<div class="gd-hero">' + DRIVE_ICON.replace('width="22" height="22"', 'width="64" height="64"') + '<h2>نسخة تلقائية في Google Drive</h2><p>يفتح لك قوقل، تختار حسابك وتوافق، وترجع للتطبيق.</p></div>' +
+        '<ul class="ghow"><li><b>📁</b><span>مجلد «حرف HARF» في درايفك فيه نسختك، ويتحدّث لحاله بعد كل لعبة.</span></li><li><b>🔒</b><span>حرف يشوف الملفات اللي ينشئها هو بس، وما يقدر يشوف باقي درايفك.</span></li><li><b>📱</b><span>في جهاز جديد: اربط نفس الحساب وترجع ألعابك ونجومك.</span></li></ul>' +
+        '<button class="link-btn primary" id="gdGo">كمّل مع Google</button><button class="link-btn" id="gdNo">إلغاء</button>', () => {
+        $('#gdGo').onclick = () => { S.drive = { on: false, pending: true }; save(); gdAuth(false); };
+        $('#gdNo').onclick = closeSheet;
+      });
+    };
+    if ($('#gdNow')) $('#gdNow').onclick = () => gdSync(true);
+    if ($('#gdOff')) $('#gdOff').onclick = () => confirmSheet('تفك ربط درايف؟', 'النسخة اللي في درايفك تبقى، بس ما عاد تتحدّث.', 'فك الربط', () => {
+      const tk = gdToken();
+      if (tk) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(tk), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).catch(() => {});
+      try { localStorage.removeItem(GD.TK); localStorage.removeItem(GD.DIRTY); } catch (e) {}
+      S.drive = { on: false }; save(); renderDrive(); toast('انفك ربط درايف');
+    }, true);
+  }
+  function gdBoot() {
+    if (gdReturn) {
+      if (gdReturn.ok) {
+        const first = !gdOn();
+        S.drive = Object.assign({}, S.drive, { on: true }); delete S.drive.pending; save();
+        if (first) { toast('انربط Google Drive ✓', 3000); show('settings'); }
+        gdAccount(); gdSync(first, first);
+      } else if (gdReturn.silent) gdNeedTap = true;
+      else {
+        if (S.drive && S.drive.pending) { S.drive = { on: false }; save(); }
+        toast(gdReturn.error === 'access_denied' ? 'ما انربط درايف' : gdReturn.error === 'scope' ? 'لازم تأشّر على صلاحية «الملفات اللي ينشئها حرف» عشان يشتغل الربط' : 'ما قدرنا نربط درايف، جرّب ثاني', 5000);
+        show('settings');
+      }
+      return;
+    }
+    if (!gdOn() || !gdReady()) return;
+    if (gdToken()) { if (gdDirty() || !S.drive.lastSync || Date.now() - S.drive.lastSync > 6 * 3600e3) setTimeout(() => gdSync(false), 3000); return; }
+    // التوكن انتهى وفيه تغييرات: نجدده بهدوء مرة كل ٦ ساعات بالأكثر (ما يسأل شي)
+    let last = 0; try { last = +(localStorage.getItem('harf-gd-silent') || 0); } catch (e) {}
+    if (gdDirty() && navigator.onLine && Date.now() - last > 6 * 3600e3 && $('#gate').hidden && !S.active) {
+      try { localStorage.setItem('harf-gd-silent', String(Date.now())); } catch (e) {}
+      gdAuth(true);
+    }
+  }
+  window.addEventListener('online', () => { if (gdOn() && gdDirty() && gdToken()) gdSync(false); });
 
   /* ================= قروب اللعب ================= */
   function renderGroupBox() {
@@ -1813,6 +2141,8 @@
     $('#codeVal').innerHTML = S.prof && S.prof.code ? (S.prof.saved ? '<span class="ltr" style="font-family:var(--num)">' + fmtCode(S.prof.code) + '</span>' : '<span class="badge">احفظه</span>') : '';
     $('#grpVal').textContent = S.grp ? S.grp.name : 'ما دخلت قروب';
     $('#bakVal').textContent = S.backupAt ? 'آخر نسخة ' + fmtDate(S.backupAt) : '';
+    $('#handleVal').textContent = handle() || '…';
+    renderDrive();
   }
   let nameT = 0;
   $('#setName').addEventListener('input', (e) => {
@@ -1820,6 +2150,14 @@
     clearTimeout(nameT); nameT = setTimeout(() => { if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: S.color }); }, 900);
   });
   $('#setCode').onclick = () => codeSheet();
+  $('#setHandle').onclick = () => {
+    if (!handle()) { toast('الرمز يطلع بعد ثواني'); loadBoard(); return; }
+    sheet('<div class="ab-hero"><h2>رمز اللاعب</h2><div class="v" style="margin-top:6px"><span class="hid" style="font-size:30px">' + esc(handle()) + '</span></div></div>' +
+      '<p>هذا رمزك العام مثل اسم المستخدم. أي أحد يكتبه في «نقاطي ← أضف أحد برمزه» تطلعون في صدارة بعض.</p><p style="font-size:13px">ما يرجّع ألعابك. الاسترجاع بس برمز ملفك السري.</p>' +
+      '<button class="link-btn primary" id="hsShare">' + IC.share + 'شارك رمزي</button><button class="link-btn" id="hsCopy">نسخ</button>', () => {
+      $('#hsShare').onclick = shareHandle; $('#hsCopy').onclick = copyHandle;
+    });
+  };
   $('#setRestore').onclick = () => restoreSheet();
   $('#setBackup').onclick = exportBackup;
   $('#setImport').onclick = importBackup;
@@ -1931,15 +2269,19 @@
 
   /* ================= البداية ================= */
   applyTheme();
+  // 1.4: أيام «كلمة اليوم» تنحفظ عشان نجومها (ونرجع لليوم اللي انلعب قبل التحديث)
+  if (S.wd && !S.wd.days) { S.wd.days = {}; const ds = S.wd.dstate; if (ds && ds.done) S.wd.days[ds.day] = ds.solved ? ds.rows.length : 0; S.wd.synced = false; save(); }
   renderHome();
+  gdBoot();
   try { const prev = localStorage.getItem('harf-ver'); if (prev && prev !== VERSION) setTimeout(() => toast('تم تحديث حرف إلى الإصدار ' + VERSION), 600); localStorage.setItem('harf-ver', VERSION); } catch (e) {}
   // الدخول من الباركود أو الرابط: harf.wamdarc.com/#j=123456
-  const hm = /[#&]j=(\d{6})/.exec(location.hash), qm = /[#&]q=(\d{8})/.exec(location.hash);
+  const hm = /[#&]j=(\d{6})/.exec(location.hash), qm = /[#&]q=(\d{8})/.exec(location.hash), um = /[#&]u=([A-Za-z0-9-]{6,14})/.exec(location.hash);
   if (hm) { history.replaceState(null, '', location.pathname); openJoin(hm[1]); }
   else if (qm) { history.replaceState(null, '', location.pathname); openGroup(qm[1]); }
-  else if (S.active) enterGame(S.active.g, S.active.t, S.active.me);
+  else if (um) { history.replaceState(null, '', location.pathname); show('points'); addFriendSheet(um[1].toUpperCase()); }
+  else if (S.active && !gdReturn) enterGame(S.active.g, S.active.t, S.active.me);
   let browsing = false; try { browsing = sessionStorage.getItem('harf-browse') === '1'; } catch (e) {}
-  if (!hm && !qm && !S.active && !isStandalone() && gateSupported() && !browsing) openGate();
+  if (!hm && !qm && !um && !gdReturn && !S.active && !isStandalone() && gateSupported() && !browsing) openGate();
   // ملفي: ينشأ لحاله ويرفع ألعاب الجهاز، ويتحدث مع الرجوع للتطبيق
   syncMe();
   window.addEventListener('online', () => syncMe());

@@ -444,8 +444,23 @@ var HARF_DATA = (function () {
     return list[((day % list.length) + list.length) % list.length];
   }
 
+  /* ===== النجوم ⭐ والمستويات: نفس الحساب في التطبيق والسيرفر =====
+     مع الجماعة: الأول ١٠، الثاني ٦، الثالث ٤، والباقي ٢ (ولو لحالك أو ما أحد سجّل: ٢)
+     لحالك ضد حرّوف: الفوز ٣ أو ٥ أو ٨ حسب المستوى، التعادل ٢، الخسارة ١
+     كلمة اليوم: ٧ ناقص عدد المحاولات (ما حليتها: ٠)
+     المستوى: كل ٥٠ نجمة حرف، من «أ» إلى «ي» */
+  var LVL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', STEP = 50;
+  function rankStars(rank, n, top) { if (n < 2 || !top) return 2; return rank === 1 ? 10 : rank === 2 ? 6 : rank === 3 ? 4 : 2; }
+  function soloStars(lv, me, bot) { return me > bot ? ({ easy: 3, mid: 5, hard: 8 }[lv] || 3) : me === bot ? 2 : 1; }
+  function wordStars(tries) { tries = +tries || 0; return tries >= 1 && tries <= 6 ? 7 - tries : 0; }
+  function level(stars) {
+    var i = Math.min(LVL.length - 1, Math.floor((stars || 0) / STEP));
+    return { i: i + 1, l: LVL[i], next: i < LVL.length - 1 ? LVL[i + 1] : null, from: i * STEP, to: (i + 1) * STEP };
+  }
+
   return {
     CATS: CATS, norm: norm, known: known, words: words, combos: combos,
+    rankStars: rankStars, soloStars: soloStars, wordStars: wordStars, level: level, STEP: STEP,
     EMOJI: EMOJI, match: match, lens: lens,
     KEYS: KEYS, wnorm: wnorm, w4: w4, wshow: wshow, wpat: wpat, dayNo: dayNo, daily: daily
   };

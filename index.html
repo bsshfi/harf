@@ -357,7 +357,7 @@ button.st{cursor:pointer}
 .bigtimer b{font-family:var(--num);font-weight:800;font-size:52px;direction:ltr}
 
 /* الشريط السفلي العائم */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 6px);width:calc(100% - 28px);max-width:452px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:26px;padding:6px;z-index:20;box-shadow:0 10px 30px var(--gsh)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 6px);width:calc(100% - 28px);max-width:452px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:26px;padding:6px;z-index:20;box-shadow:0 10px 30px var(--gsh)}
 :root[data-theme="dark"] .tabs{background:rgba(26,33,51,.8)}
 @media (prefers-color-scheme:dark){:root[data-theme="auto"] .tabs{background:rgba(26,33,51,.8)}}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:20px;color:var(--dim);font-size:11.5px;white-space:nowrap}
@@ -641,6 +641,64 @@ body.gated .tabs{display:none}
 .tag.solo{background:rgba(245,132,31,.14);color:var(--accent)}
 .kbadge{font-size:15px;margin-inline-end:2px}
 
+/* ===== حرف 1.4: نقاطي ===== */
+.lvc{display:flex;align-items:center;gap:16px;padding:16px;margin-top:14px}
+.lvt{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none}
+.lvtile{width:78px;height:78px;border-radius:24px;background:linear-gradient(180deg,#ffb067,var(--arrow));display:grid;place-items:center;font-family:var(--fun);font-weight:800;font-size:46px;color:#fff;padding-top:8px;box-shadow:0 5px 0 var(--arrow2),0 12px 24px rgba(245,132,31,.3)}
+.lvt small{font-size:12px;color:var(--dim);font-weight:700}
+.lvm{flex:1;min-width:0}
+.lvm .st{display:flex;align-items:baseline;gap:6px}
+.lvm .st b{font-family:var(--num);font-weight:800;font-size:36px;line-height:1.05;color:var(--fg)}
+.lvm .st span{font-size:14px;color:var(--dim);font-weight:600}
+.lvm .wk{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--good);background:var(--good-bg);border-radius:999px;padding:1px 9px}
+.lvbar{height:10px;border-radius:10px;background:var(--line-2);overflow:hidden;margin:10px 0 6px}
+.lvbar i{display:block;height:100%;border-radius:10px;background:linear-gradient(270deg,#FFD36E,var(--arrow))}
+.lvm small{display:block;font-size:12.5px;color:var(--dim)}
+.idc{display:flex;align-items:center;gap:8px;padding:11px 14px;margin-top:10px}
+.idc .k{flex:1;min-width:0}
+.idc .k small{display:block;font-size:12px;color:var(--dim)}
+.hid{font-family:var(--num);font-weight:800;font-size:19px;letter-spacing:.05em;direction:ltr;unicode-bidi:isolate;display:inline-block;color:var(--fg)}
+.icb2{width:40px;height:40px;border-radius:13px;background:var(--soft);display:grid;place-items:center;color:var(--teal-ink);flex:none}
+.icb2 svg{width:19px;height:19px}
+.brd{padding:12px 12px 8px;margin-top:10px}
+.brh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 6px}
+.brh h2{margin:0;font-size:18px}
+.br{display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;border-bottom:1px solid var(--sep);text-align:start}
+.br:last-child{border-bottom:0}
+.br .rk{width:26px;text-align:center;font-family:var(--num);font-weight:800;color:var(--dim);font-size:15px;flex:none}
+.br .rk.m{font-size:21px}
+.br .nm{flex:1;min-width:0}
+.br .nm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .nm small{display:block;font-size:11.5px;color:var(--faint)}
+.br .ss{font-family:var(--num);font-weight:800;font-size:18px;color:var(--fg);flex:none;display:flex;align-items:center;gap:3px}
+.br .ss i{font-style:normal;font-size:14px}
+.br.me{background:rgba(245,132,31,.1);border-radius:14px;border-bottom-color:transparent}
+.br .rel{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;margin-inline-start:6px;vertical-align:2px;background:var(--teal-soft);color:var(--teal-ink)}
+.brempty{font-size:13px;color:var(--dim);text-align:center;padding:6px 10px 10px;line-height:1.7}
+.brd .link-btn{margin-top:6px}
+.sech{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--dim);font-weight:700;margin:20px 6px 4px}
+.sech button{font-size:13px;font-weight:700;color:var(--teal-ink)}
+.pe{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);margin-top:8px;box-shadow:0 3px 0 var(--edge);width:100%;text-align:start}
+.pe .ki{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:none}
+.ki.race{background:rgba(245,132,31,.15)}.ki.word{background:rgba(35,162,109,.15)}.ki.emoji{background:rgba(125,87,220,.16)}.ki.harf{background:rgba(78,122,163,.16)}
+.pe .w{flex:1;min-width:0}
+.pe .w b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe .w small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe .sv{flex:none;text-align:center;min-width:46px}
+.pe .sv b{display:block;font-family:var(--num);font-weight:800;font-size:17px;color:var(--accent);direction:ltr}
+.pe .sv small{font-size:11px;color:var(--dim);font-weight:600}
+.pe .sv.z b{color:var(--faint)}
+.rules{list-style:none;margin:6px 0 8px;padding:4px 14px;background:var(--soft);border-radius:18px}
+.rules li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:14.5px}
+.rules li:last-child{border-bottom:0}
+.rules li b{font-family:var(--num);color:var(--accent);white-space:nowrap}
+.hin{font-family:var(--num);font-weight:800;letter-spacing:.06em;text-transform:uppercase;direction:ltr;text-align:center!important}
+.earn{display:inline-block;margin-top:2px;font-weight:800;color:var(--accent)}
+.set-note{font-size:12.5px;color:var(--dim);margin:7px 10px 0;line-height:1.6}
+.set .gdrow .lbl{display:flex;align-items:center;gap:10px}
+.set .gdrow small.warn{color:var(--dup)}
+.gd-hero{text-align:center;padding:6px 0 4px}
+.gd-hero svg{width:64px;height:64px}
 /* ===== WAMD ARC · توحيد 2026-11 (لا تعدّلها لتطبيق واحد) ===== */
 /* الشريط السفلي: نفس المقاس في كل تطبيقات ومض آرك، أنزل ما يمكن فوق خط الرجوع للرئيسية.
    فاتح في الفاتح، داكن في الداكن، والخيار المختار بلون التطبيق */
@@ -700,6 +758,14 @@ html{background:var(--cap1)!important}
     <div id="histList"></div>
   </section>
 
+  <!-- نقاطي -->
+  <section class="view" id="v-points">
+    <header class="top">
+      <div class="brand"><div class="bw"><h1 class="logo">نقاطي</h1></div><div class="ptitle">نجومك وترتيبك مع اللي تلعب معهم</div></div>
+    </header>
+    <div id="ptsBox"></div>
+  </section>
+
   <!-- الإعدادات -->
   <section class="view" id="v-settings">
     <header class="top">
@@ -715,17 +781,19 @@ html{background:var(--cap1)!important}
     <div class="set-group">
       <h3>ملفي</h3>
       <div class="set">
-        <button id="setCode"><span class="lbl">رمز ملفي<small>يرجّع كل ألعابك على أي جهاز</small></span><span class="val" id="codeVal"></span></button>
+        <button id="setHandle"><span class="lbl">رمز اللاعب<small>تشاركه عشان يضيفونك للصدارة</small></span><span class="val"><span class="hid" id="handleVal" style="font-size:14.5px"></span></span></button>
+        <button id="setCode"><span class="lbl">رمز ملفي (سري)<small>يرجّع كل ألعابك على أي جهاز</small></span><span class="val" id="codeVal"></span></button>
         <button id="setRestore"><span class="lbl">استرجاع ملفي<small>عندك رمز من جهاز ثاني؟</small></span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="setGroup"><span class="lbl">قروب اللعب</span><span class="val" id="grpVal"></span></button>
       </div>
     </div>
     <div class="set-group">
       <h3>النسخة الاحتياطية</h3>
-      <div class="set">
+      <div class="set" id="bakSet">
         <button id="setBackup"><span class="lbl">حفظ نسخة احتياطية<small>ملف فيه كل سجلّك ورمز ملفك</small></span><span class="val" id="bakVal"></span></button>
         <button id="setImport"><span class="lbl">استرجاع من نسخة</span><span class="val"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
       </div>
+      <p class="set-note" id="gdNote" hidden></p>
     </div>
     <div class="set-group">
       <h3>اللعب</h3>
@@ -777,6 +845,7 @@ html{background:var(--cap1)!important}
 <nav class="tabs">
   <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M9.5 9.2c1.2-1.4 4-1.4 5 .4M8.5 15.5c2.5 1.2 5.5.8 7-1.6" stroke-linecap="round"/></svg><span>العب</span></button>
   <button data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>السجل</span></button>
+  <button data-v="points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83z"/></svg><span>نقاطي</span></button>
   <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>الإعدادات</span></button>
 </nav>
 
@@ -801,10 +870,10 @@ html{background:var(--cap1)!important}
 <div class="toast" id="toast" role="status"></div>
 <div class="net" id="net" hidden>جاري الاتصال…</div>
 
-<script src="config.js?v=1.3.0"></script>
-<script src="qr.js?v=1.3.0"></script>
-<script src="data.js?v=1.3.0"></script>
-<script src="app.js?v=1.3.0"></script>
+<script src="config.js?v=1.4.0"></script>
+<script src="qr.js?v=1.4.0"></script>
+<script src="data.js?v=1.4.0"></script>
+<script src="app.js?v=1.4.0"></script>
 <script src="wamd-stats.js" data-app="harf"></script>
 <script src="wamd-cfg.js" data-app="harf" defer></script>
 <!-- WAMD-TC --><script>/* WAMD ARC: لون شريط الساعة (theme-color) = لون أعلى التطبيق، ويتبع الفاتح والداكن */

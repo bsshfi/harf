@@ -179,9 +179,9 @@ export default {
         if (b.a === 'new') {
           if (!(await bump(env, 'p:' + ip, 30, 3600e3, now))) return json({ error: 'wait' }, 429);
           const me = cleanPlayer({ name: b.name, color: b.color });
-          const code = await newCode(env), tok = rnd(32);
-          const ins = await env.DB.prepare('INSERT INTO profiles (code, tok, name, color, created, seen) VALUES (?, ?, ?, ?, ?, ?)').bind(code, tok, me.name, me.color, now, now).run();
-          return json({ ok: 1, id: ins.meta.last_row_id, tok, code });
+          const code = await newCode(env), tok = rnd(32), handle = await newHandle(env);
+          const ins = await env.DB.prepare('INSERT INTO profiles (code, tok, name, color, created, seen, handle) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(code, tok, me.name, me.color, now, now, handle).run();
+          return json({ ok: 1, id: ins.meta.last_row_id, tok, code, handle });
         }
         let prof = await profByTok(env, b.tok);
         if (!prof) return json({ error: 'auth' }, 401);
@@ -190,8 +190,31 @@ export default {
           await env.DB.prepare('UPDATE profiles SET name = ?, color = ? WHERE id = ?').bind(me.name || prof.name, me.color, prof.id).run();
         }
         if (b.a === 'sync') await syncProfile(env, prof, b, now);
-        if (b.a === 'paperdel') await env.DB.prepare('DELETE FROM ppaper WHERE prof = ? AND pid = ?').bind(prof.id, clip(b.pid, 40)).run();
+        if (b.a === 'paperdel') await env.DB.batch([
+          env.DB.prepare('DELETE FROM ppaper WHERE prof = ? AND pid = ?').bind(prof.id, clip(b.pid, 40)),
+          env.DB.prepare('DELETE FROM pstars WHERE prof = ? AND k = ?').bind(prof.id, 's:' + clip(b.pid, 40))
+        ]);
         if (b.a === 'hide') await env.DB.prepare('DELETE FROM pgames WHERE prof = ? AND game = ?').bind(prof.id, +b.g || 0).run();
+        /* نقاطي: الصدارة، وإضافة أحد برمزه */
+        if (b.a === 'board') return json(await boardData(env, prof, now));
+        if (b.a === 'friend') {
+          const h = String(b.handle || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const m = /^(?:HARF)?([A-Z]{2})(\d{4})$/.exec(h);
+          if (!m) return json({ error: 'handle' }, 400);
+          if (await blocked(env, 'f:' + ip, 20, now)) return json({ error: 'wait' }, 429);
+          const fr = await env.DB.prepare('SELECT id FROM profiles WHERE handle = ?').bind('HARF-' + m[1] + '-' + m[2]).first();
+          if (!fr) { await bump(env, 'f:' + ip, 20, 600e3, now); return json({ error: 'nohandle' }, 404); }
+          if (fr.id === prof.id) return json({ error: 'selfhandle' }, 400);
+          await env.DB.batch([
+            env.DB.prepare('INSERT OR IGNORE INTO pfriends (prof, friend, created) VALUES (?, ?, ?)').bind(prof.id, fr.id, now),
+            env.DB.prepare('INSERT OR IGNORE INTO pfriends (prof, friend, created) VALUES (?, ?, ?)').bind(fr.id, prof.id, now)
+          ]);
+          return json(Object.assign({ ok: 1, added: fr.id }, await boardData(env, prof, now)));
+        }
+        if (b.a === 'unfriend') {
+          await env.DB.prepare('DELETE FROM pfriends WHERE (prof = ?1 AND friend = ?2) OR (prof = ?2 AND friend = ?1)').bind(prof.id, +b.id || 0).run();
+          return json(await boardData(env, prof, now));
+        }
         prof = await profByTok(env, b.tok);
         return json(await meData(env, prof, now));
       }
@@ -504,7 +527,9 @@ async function actKind(env, g, b, now, st, isHost, bumpRev) {
     case 'end': {
       if (!isHost) return hostOnly();
       if (g.status === 'done') return null;
-      if (g.status === 'reveal') await saveKindRound(env, g);
+      // الجولة الشغالة تنحسب لو فيها إجابات (ما تضيع على اللي جاوبوا)
+      const any = g.status === 'play' && await DB.prepare('SELECT 1 FROM moves WHERE game = ? AND round = ? LIMIT 1').bind(g.id, g.round).first();
+      if (g.status === 'reveal' || any) await saveKindRound(env, g);
       await finishGame(env, g, now);
       return null;
     }
@@ -708,6 +733,78 @@ async function finishGame(env, g, now) {
   await env.DB.prepare("UPDATE games SET status = 'done', finished = ?, results = ?, rev = rev + 1, updated = ? WHERE id = ? AND status <> 'done'")
     .bind(now, JSON.stringify(results), now, g.id).run();
   await env.DB.prepare('UPDATE games SET grp = (SELECT f.grp FROM players p JOIN profiles f ON f.id = p.prof WHERE p.game = ?1 AND f.grp IS NOT NULL GROUP BY f.grp HAVING COUNT(DISTINCT f.id) >= 2 LIMIT 1) WHERE id = ?1 AND grp IS NULL').bind(g.id).run();
+  await starsForGame(env, g.id, now);
+}
+
+/* ===================== نقاطي: النجوم ⭐ ورمز اللاعب ===================== */
+const HL = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // بدون I و O عشان ما تلخبط مع ١ و٠
+async function newHandle(env) {   // رمز اللاعب العام مثل HARF-AC-2641 (مو للاسترجاع)
+  for (let i = 0; i < 30; i++) {
+    const h = 'HARF-' + HL[rndInt(HL.length)] + HL[rndInt(HL.length)] + '-' + String(1000 + rndInt(9000));
+    if (!(await env.DB.prepare('SELECT id FROM profiles WHERE handle = ?').bind(h).first())) return h;
+  }
+  throw new Error('handle');
+}
+async function ensureHandle(env, prof) {
+  if (prof.handle) return prof.handle;
+  const h = await newHandle(env);
+  await env.DB.prepare('UPDATE profiles SET handle = ? WHERE id = ? AND handle IS NULL').bind(h, prof.id).run();
+  const r = await env.DB.prepare('SELECT handle FROM profiles WHERE id = ?').bind(prof.id).first();
+  prof.handle = r && r.handle;
+  return prof.handle;
+}
+/* نجوم لعبة جماعية خلصت: لكل لاعب مربوط بملف، حسب ترتيبه */
+async function starsForGame(env, gid, now) {
+  const g = await env.DB.prepare('SELECT id, status, finished, results FROM games WHERE id = ?').bind(gid).first();
+  if (!g || g.status !== 'done') return;
+  const res = parse(g.results, null);
+  if (!res || !res.rounds) return;
+  const ps = (await env.DB.prepare('SELECT id, score, prof FROM players WHERE game = ? AND gone <> 2').bind(gid).all()).results || [];
+  const top = Math.max(0, ...ps.map((p) => p.score)), seen = new Set(), w = [];
+  for (const p of ps) {
+    if (!p.prof || seen.has(p.prof)) continue;
+    seen.add(p.prof);
+    const rank = 1 + ps.filter((x) => x.score > p.score).length;
+    w.push(env.DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(p.prof, 'g:' + gid, HD.rankStars(rank, ps.length, top), g.finished || now));
+  }
+  if (w.length) await env.DB.batch(w);
+}
+/* نجوم اللعب لحالك وكلمة اليوم (من اللي يرفعه الجهاز في ملفه) */
+function paperStars(DB, prof, pid, data, now) {
+  let d; try { d = JSON.parse(data); } catch (e) { return []; }
+  const w = [];
+  if (pid === 'wstats') {
+    for (const [day, tries] of Object.entries((d && d.days) || {}).slice(-400)) {
+      const n = HD.wordStars(tries), dn = +day;
+      if (n && dn > 20000 && dn < 40000) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 'd:' + dn, n, dn * 864e5 + 9 * 3600e3));
+    }
+  } else if (d && d.solo && Array.isArray(d.players)) {
+    const me = d.players.find((p) => !p.bot), bot = d.players.find((p) => p.bot);
+    if (me && bot) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.soloStars(d.lv, +me.score || 0, +bot.score || 0), +d.finished || now));
+  }
+  return w;
+}
+/* الصدارة: أنا + اللي لعبت معهم + أفراد قروبي + اللي أضفتهم برمزهم */
+async function boardData(env, prof, now) {
+  const DB = env.DB, rel = {};
+  const handle = await ensureHandle(env, prof);
+  const [co, gr, fr] = await Promise.all([
+    DB.prepare('SELECT DISTINCT p2.prof id FROM players p1 JOIN players p2 ON p2.game = p1.game WHERE p1.prof = ?1 AND p2.prof IS NOT NULL AND p2.prof <> ?1 LIMIT 60').bind(prof.id).all(),
+    prof.grp ? DB.prepare('SELECT id FROM profiles WHERE grp = ? AND id <> ?').bind(prof.grp, prof.id).all() : Promise.resolve({ results: [] }),
+    DB.prepare('SELECT friend id FROM pfriends WHERE prof = ? LIMIT 60').bind(prof.id).all()
+  ]);
+  for (const r of co.results || []) rel[r.id] = 'played';
+  for (const r of fr.results || []) if (!rel[r.id]) rel[r.id] = 'friend';
+  for (const r of gr.results || []) rel[r.id] = 'group';
+  const friends = new Set((fr.results || []).map((r) => r.id));
+  const ids = [prof.id].concat(Object.keys(rel).map(Number)).slice(0, 90);
+  const rows = (await DB.prepare('SELECT p.id, p.name, p.color, p.handle, COALESCE(SUM(s.stars), 0) stars, COALESCE(SUM(CASE WHEN s.t >= ? THEN s.stars ELSE 0 END), 0) week, COUNT(s.k) n FROM profiles p LEFT JOIN pstars s ON s.prof = p.id WHERE p.id IN (' + ids.map(() => '?').join(',') + ') GROUP BY p.id')
+    .bind(now - 7 * 864e5, ...ids).all()).results || [];
+  return {
+    now, handle,
+    board: rows.map((r) => ({ id: r.id, name: r.name || '؟', color: r.color || 0, handle: r.handle || '', stars: r.stars, week: r.week, n: r.n, me: r.id === prof.id, rel: rel[r.id] || null, friend: friends.has(r.id) }))
+      .sort((a, b) => b.stars - a.stars)
+  };
 }
 
 /* ===================== ملفي وقروب اللعب ===================== */
@@ -739,11 +836,18 @@ async function syncProfile(env, prof, b, now) {
     const pid = clip(x.pid, 40), data = String(x.data || '');
     if (!pid || data.length > 20000) continue;
     w.push(DB.prepare('INSERT INTO ppaper (prof, pid, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(prof, pid) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(prof.id, pid, data, now));
+    w.push(...paperStars(DB, prof.id, pid, data, now));
   }
   const me = cleanPlayer({ name: b.name, color: b.color });
   w.push(DB.prepare('UPDATE profiles SET seen = ?, name = COALESCE(NULLIF(?, \'\'), name), color = ? WHERE id = ?').bind(now, me.name, me.color, prof.id));
   for (let i = 0; i < w.length; i += 90) await DB.batch(w.slice(i, i + 90));
   if (prof.grp) await tagGroupGames(env, prof.grp);
+  // نجوم الألعاب اللي انربطت الحين وما انحسبت لهالملف
+  const gids = games.map((x) => +x.g).filter(Boolean);
+  if (gids.length) {
+    const todo = (await DB.prepare("SELECT p.game FROM players p JOIN games g ON g.id = p.game WHERE p.prof = ? AND g.status = 'done' AND NOT EXISTS (SELECT 1 FROM pstars s WHERE s.prof = p.prof AND s.k = 'g:' || p.game) LIMIT 60").bind(prof.id).all()).results || [];
+    for (const r of todo) await starsForGame(env, r.game, now);
+  }
 }
 /* استرجاع: ملف هالجهاز يندمج في الملف اللي رمزه انكتب، والقديم ينحذف */
 async function mergeProfiles(env, from, to) {
@@ -754,6 +858,11 @@ async function mergeProfiles(env, from, to) {
     DB.prepare('INSERT OR IGNORE INTO ppaper (prof, pid, data, updated) SELECT ?, pid, data, updated FROM ppaper WHERE prof = ?').bind(to.id, from.id),
     DB.prepare('DELETE FROM ppaper WHERE prof = ?').bind(from.id),
     DB.prepare('UPDATE players SET prof = ? WHERE prof = ?').bind(to.id, from.id),
+    DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) SELECT ?, k, stars, t FROM pstars WHERE prof = ?').bind(to.id, from.id),
+    DB.prepare('DELETE FROM pstars WHERE prof = ?').bind(from.id),
+    DB.prepare('INSERT OR IGNORE INTO pfriends (prof, friend, created) SELECT ?, friend, created FROM pfriends WHERE prof = ? AND friend <> ?').bind(to.id, from.id, to.id),
+    DB.prepare('INSERT OR IGNORE INTO pfriends (prof, friend, created) SELECT prof, ?, created FROM pfriends WHERE friend = ? AND prof <> ?').bind(to.id, from.id, to.id),
+    DB.prepare('DELETE FROM pfriends WHERE prof = ?1 OR friend = ?1').bind(from.id),
     DB.prepare('UPDATE profiles SET grp = COALESCE(grp, ?) WHERE id = ?').bind(from.grp, to.id),
     DB.prepare('UPDATE pgroups SET owner = ? WHERE owner = ?').bind(to.id, from.id),
     DB.prepare('DELETE FROM profiles WHERE id = ?').bind(from.id)
@@ -804,7 +913,7 @@ async function meData(env, prof, now) {
   let group = null;
   if (prof.grp) {
     const gr = await DB.prepare('SELECT * FROM pgroups WHERE id = ?').bind(prof.grp).first();
-    const mem = (await DB.prepare('SELECT id, name, color, seen FROM profiles WHERE grp = ? ORDER BY created').bind(prof.grp).all()).results || [];
+    const mem = (await DB.prepare('SELECT id, name, color, seen, handle FROM profiles WHERE grp = ? ORDER BY created').bind(prof.grp).all()).results || [];
     if (gr) {
       // بطل القروب: عدد مرات الفوز لكل فرد في ألعاب القروب اللي كملت
       const champ = {};
@@ -819,12 +928,12 @@ async function meData(env, prof, now) {
         }
       }
       group = { id: gr.id, name: gr.name, code: gr.code, owner: gr.owner === prof.id, created: gr.created,
-        members: mem.map((m) => ({ id: m.id, name: m.name, color: m.color, me: m.id === prof.id, on: now - (m.seen || 0) < 5 * 60e3, owner: m.id === gr.owner })),
+        members: mem.map((m) => ({ id: m.id, name: m.name, color: m.color, handle: m.handle || '', me: m.id === prof.id, on: now - (m.seen || 0) < 5 * 60e3, owner: m.id === gr.owner })),
         champ: Object.values(champ).sort((a, b) => b.wins - a.wins || b.points - a.points) };
     }
   }
   return {
-    now, profile: { id: prof.id, code: prof.code, name: prof.name, color: prof.color }, group, games,
+    now, profile: { id: prof.id, code: prof.code, name: prof.name, color: prof.color, handle: await ensureHandle(env, prof) }, group, games,
     paper: (paper.results || []).map((x) => ({ pid: x.pid, data: x.data })), live: await liveGames(env, prof, now)
   };
 }
@@ -1032,6 +1141,7 @@ function cleanPlayer(p) {
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
+  const hadStars = !!(await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'pstars'").first());
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS games (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, name TEXT NOT NULL, host TEXT, status TEXT NOT NULL, settings TEXT NOT NULL, round INTEGER DEFAULT 0, letter TEXT, used TEXT DEFAULT '', starts_at INTEGER, ends_at INTEGER, stop_by TEXT, stop_at INTEGER, rcat INTEGER DEFAULT 0, locked INTEGER DEFAULT 0, rev INTEGER DEFAULT 1, created INTEGER NOT NULL, updated INTEGER, finished INTEGER, results TEXT)"),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS games_code ON games (code)'),
@@ -1049,7 +1159,11 @@ async function ensureSchema(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS pgames_game ON pgames (game)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ppaper (prof INTEGER NOT NULL, pid TEXT NOT NULL, data TEXT, updated INTEGER, PRIMARY KEY (prof, pid))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS pgroups (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT NOT NULL, owner INTEGER, created INTEGER)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS moves (game INTEGER NOT NULL, round INTEGER NOT NULL, player TEXT NOT NULL, n INTEGER NOT NULL, txt TEXT, res TEXT, t INTEGER, PRIMARY KEY (game, round, player, n))')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS moves (game INTEGER NOT NULL, round INTEGER NOT NULL, player TEXT NOT NULL, n INTEGER NOT NULL, txt TEXT, res TEXT, t INTEGER, PRIMARY KEY (game, round, player, n))'),
+    // 1.4: النجوم والأصحاب
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS pstars (prof INTEGER NOT NULL, k TEXT NOT NULL, stars INTEGER NOT NULL, t INTEGER, PRIMARY KEY (prof, k))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS pstars_t ON pstars (prof, t)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS pfriends (prof INTEGER NOT NULL, friend INTEGER NOT NULL, created INTEGER, PRIMARY KEY (prof, friend))')
   ]);
   // أعمدة جديدة على جداول قديمة (تنضاف مرة وحدة)
   const cols = async (t) => ((await env.DB.prepare('PRAGMA table_info(' + t + ')').all()).results || []).map((c) => c.name);
@@ -1060,6 +1174,17 @@ async function ensureSchema(env) {
   if (!gc.includes('kind')) await env.DB.prepare("ALTER TABLE games ADD COLUMN kind TEXT DEFAULT 'harf'").run();
   if (!gc.includes('prompt')) await env.DB.prepare('ALTER TABLE games ADD COLUMN prompt TEXT').run();
   if (!gc.includes('rend')) await env.DB.prepare('ALTER TABLE games ADD COLUMN rend INTEGER').run();
+  if (!(await cols('profiles')).includes('handle')) await env.DB.prepare('ALTER TABLE profiles ADD COLUMN handle TEXT').run();
+  await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS profiles_handle ON profiles (handle)').run();
+  // أول مرة: نحسب نجوم كل اللي انلعب قبل (الألعاب الجماعية اللي خلصت، واللعب لحالك وكلمة اليوم)
+  if (!hadStars) {
+    const now = Date.now();
+    const gs = (await env.DB.prepare("SELECT DISTINCT p.game FROM players p JOIN games g ON g.id = p.game WHERE p.prof IS NOT NULL AND g.status = 'done'").all()).results || [];
+    for (const r of gs) await starsForGame(env, r.game, now);
+    const pp = (await env.DB.prepare('SELECT prof, pid, data FROM ppaper').all()).results || [];
+    const w = []; for (const r of pp) w.push(...paperStars(env.DB, r.prof, r.pid, r.data, now));
+    for (let i = 0; i < w.length; i += 90) await env.DB.batch(w.slice(i, i + 90));
+  }
   await env.DB.batch([
     env.DB.prepare('CREATE INDEX IF NOT EXISTS players_prof ON players (prof)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS games_grp ON games (grp)')
