@@ -278,6 +278,26 @@ export default {
           if (b.a === 'kick' && +b.prof !== prof.id) await DB.prepare('UPDATE profiles SET grp = NULL WHERE id = ? AND grp = ?').bind(+b.prof || 0, gr.id).run();
           if (b.a === 'rename') { const name = clip(b.name, 30); if (name) await DB.prepare('UPDATE pgroups SET name = ? WHERE id = ?').bind(name, gr.id).run(); }
           if (b.a === 'newcode') await DB.prepare('UPDATE pgroups SET code = ? WHERE id = ?').bind(await newCode(env), gr.id).run();
+        } else if (b.a === 'voices' || b.a === 'voice' || b.a === 'voicedel') {   // 1.6: الحروف بصوت الوالدين
+          if (!prof.grp) return json({ error: 'nogroup' }, 400);
+          if (b.a === 'voices') {
+            const r = await DB.prepare('SELECT MAX(t) t, COUNT(*) n FROM gvoice WHERE grp = ?').bind(prof.grp).first();
+            const rev = ((r && r.t) || 0) + '-' + ((r && r.n) || 0);
+            if (String(b.rev || '') === rev) return json({ same: 1, rev });
+            const rows = (await DB.prepare('SELECT l, d FROM gvoice WHERE grp = ?').bind(prof.grp).all()).results || [];
+            const v = {}; for (const x of rows) v[x.l] = x.d;
+            return json({ rev, v });
+          }
+          const l = String(b.l || '');
+          if (!VOICE_L.includes(l) || l.length !== 1) return json({ error: 'letter' }, 400);
+          if (!(await bump(env, 'gv:' + ip, 200, 3600e3, now))) return json({ error: 'wait' }, 429);
+          if (b.a === 'voicedel') await DB.prepare('DELETE FROM gvoice WHERE grp = ? AND l = ?').bind(prof.grp, l).run();
+          else {
+            const d = String(b.d || '');
+            if (!/^data:audio\/[a-z0-9.+-]+(;[^,]*)?;base64,/i.test(d) || d.length > 90000) return json({ error: 'audio' }, 400);
+            await DB.prepare('INSERT OR REPLACE INTO gvoice (grp, l, d, t) VALUES (?, ?, ?, ?)').bind(prof.grp, l, d, now).run();
+          }
+          return json({ ok: 1 });
         } else return json({ error: 'action' }, 400);
         prof = await profByTok(env, b.tok);
         return json(await meData(env, prof, now));
@@ -778,8 +798,11 @@ function paperStars(DB, prof, pid, data, now) {
       const n = HD.wordStars(tries), dn = +day;
       if (n && dn > 20000 && dn < 40000) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 'd:' + dn, n, dn * 864e5 + 9 * 3600e3));
     }
-  } else if (d && d.solo && d.kind === 'snake') {
+  } else if (d && d.solo && (d.kind === 'snake' || d.kind === 'rocket')) {
     w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.snakeStars(d.wordsN), +d.finished || now));
+  } else if (d && d.solo && HD.KIDK[d.kind]) {
+    const n = HD.kidStars(d.kind, d.done, d.miss);
+    if (n) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, n, +d.finished || now));
   } else if (d && d.solo && Array.isArray(d.players)) {
     const me = d.players.find((p) => !p.bot), bot = d.players.find((p) => p.bot);
     if (me && bot) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.soloStars(d.lv, +me.score || 0, +bot.score || 0), +d.finished || now));
@@ -1137,10 +1160,12 @@ function cleanSettings(s, kind) {
 function cleanPlayer(p) {
   p = p || {};
   const c = +p.color;
-  return { name: clip(p.name, 20), color: c >= 0 && c < 12 ? Math.floor(c) : 0 };
+  // اللون (0–11) + الشخصية والإكسسوار مضمّنة فيه: لون + 12×(حيوان + 16×إكسسوار) — النسخ القديمة تقرأ اللون بباقي القسمة على 12
+  return { name: clip(p.name, 20), color: c >= 0 && c < 3072 ? Math.floor(c) : 0 };
 }
 
 let schemaReady = false;
+const VOICE_L = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
 async function ensureSchema(env) {
   if (schemaReady) return;
   const hadStars = !!(await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'pstars'").first());
@@ -1165,7 +1190,9 @@ async function ensureSchema(env) {
     // 1.4: النجوم والأصحاب
     env.DB.prepare('CREATE TABLE IF NOT EXISTS pstars (prof INTEGER NOT NULL, k TEXT NOT NULL, stars INTEGER NOT NULL, t INTEGER, PRIMARY KEY (prof, k))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS pstars_t ON pstars (prof, t)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS pfriends (prof INTEGER NOT NULL, friend INTEGER NOT NULL, created INTEGER, PRIMARY KEY (prof, friend))')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS pfriends (prof INTEGER NOT NULL, friend INTEGER NOT NULL, created INTEGER, PRIMARY KEY (prof, friend))'),
+    // 1.6: أصوات الحروف بصوت الوالدين (لكل مجموعة)
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS gvoice (grp INTEGER NOT NULL, l TEXT NOT NULL, d TEXT, t INTEGER, PRIMARY KEY (grp, l))')
   ]);
   // أعمدة جديدة على جداول قديمة (تنضاف مرة وحدة)
   const cols = async (t) => ((await env.DB.prepare('PRAGMA table_info(' + t + ')').all()).results || []).map((c) => c.name);

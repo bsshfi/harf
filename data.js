@@ -469,6 +469,15 @@ var HARF_DATA = (function () {
   var LVL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', STEP = 50;
   /* ثعبان الحروف: نجمة لكل كلمة يكملها اللاعب، وبحد أقصى ١٠ نجوم للعبة الواحدة */
   function snakeStars(words) { return Math.max(0, Math.min(10, +words || 0)); }
+  /* ركن الصغار: الرسم = حرف لكل نجمة (حتى ٥)، والبقية حسب الأخطاء في الجلسة */
+  var KIDK = { bubbles: 1, first: 1, build: 1, trace: 1 };
+  function kidStars(kind, done, miss) {
+    done = Math.max(0, +done || 0); miss = Math.max(0, +miss || 0);
+    if (!KIDK[kind] || !done) return 0;
+    if (kind === 'trace') return Math.min(5, done);
+    if (done < 5) return 1;
+    return miss <= 1 ? 5 : miss <= 3 ? 4 : miss <= 6 ? 3 : 2;
+  }
   function rankStars(rank, n, top) { if (n < 2 || !top) return 2; return rank === 1 ? 10 : rank === 2 ? 6 : rank === 3 ? 4 : 2; }
   function soloStars(lv, me, bot) { return me > bot ? ({ easy: 3, mid: 5, hard: 8 }[lv] || 3) : me === bot ? 2 : 1; }
   function wordStars(tries) { tries = +tries || 0; return tries >= 1 && tries <= 6 ? 7 - tries : 0; }
@@ -479,7 +488,7 @@ var HARF_DATA = (function () {
 
   return {
     CATS: CATS, norm: norm, known: known, words: words, combos: combos,
-    rankStars: rankStars, soloStars: soloStars, wordStars: wordStars, snakeStars: snakeStars, level: level, STEP: STEP, snakeWords: snakeWords,
+    rankStars: rankStars, soloStars: soloStars, wordStars: wordStars, snakeStars: snakeStars, kidStars: kidStars, KIDK: KIDK, level: level, STEP: STEP, snakeWords: snakeWords,
     EMOJI: EMOJI, match: match, lens: lens,
     KEYS: KEYS, wnorm: wnorm, w4: w4, wshow: wshow, wpat: wpat, dayNo: dayNo, daily: daily
   };

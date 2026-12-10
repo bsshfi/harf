@@ -2,7 +2,7 @@
    VERSION: غيّره مع كل تحديث (ومعه CACHE في sw.js و ?v= في index.html)
    API: رابط السيرفر (harf-api) */
 var CONFIG = {
-  VERSION: '1.5.1',
+  VERSION: '1.6.0',
   SITE: 'https://harf.wamdarc.com/',
   API: 'https://harf-api.bsshfi.workers.dev',
   MAIL: 'harf@wamdarc.com',

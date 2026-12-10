@@ -26,8 +26,17 @@
       how: [['🟩', 'الأخضر: الحرف صحيح وفي مكانه.'], ['🟧', 'البرتقالي: الحرف موجود لكن في مكان آخر.'], ['⬜', 'الرمادي: الحرف غير موجود. كل يوم كلمة جديدة للجميع، ويمكنك التدرّب أو تحدّي الآخرين على الكلمة نفسها.']] },
     emoji: { name: 'خمّن بالإيموجي', short: 'رموز تعبّر عن شيء… فما هو؟', modes: ['solo', 'multi'], rounds: [5, 10, 15], dr: 10, times: [20, 30, 45], dt: 30, reveal: 6000, em: '🎭',
       how: [['🦁', 'تظهر رموز إيموجي تعبّر عن شيء: أكلة أو مكان أو مهنة أو قصة أو مثل.'], ['✍️', 'اكتب الحل وحاول بقدر ما تشاء، وفي منتصف الوقت يظهر أول حرف.'], ['⚡', 'أول من يحلّها يحصل على ٣ نقاط، والثاني على ٢، والبقية على نقطة.']] },
-    snake: { name: 'ثعبان الحروف', short: 'كوّن الكلمة بأكل حروفها بالترتيب', isNew: true, em: '🐍', modes: ['solo'],
+    snake: { name: 'ثعبان الحروف', short: 'كوّن الكلمة بأكل حروفها بالترتيب', em: '🐍', modes: ['solo'],
       how: [['🐍', 'تظهر كلمة في الأعلى، وعلى الثعبان أن يأكل حروفها بالترتيب.'], ['✅', 'كل حرف صحيح يُطيل الثعبان، وكل كلمة مكتملة تمنحك نقاطاً إضافية وكلمة أطول.'], ['❤️', 'لديك ثلاثة قلوب: الحرف الخطأ يُنقص قلباً، والاصطدام بنفسك يُنهي اللعبة.'], ['👆', 'حرّك الثعبان بالسحب على الساحة أو بالأسهم.']] },
+    rocket: { name: 'صاروخ الحروف', short: 'اجمع حروف الكلمة بالترتيب بين الكواكب', isNew: true, em: '🚀', modes: ['solo'], how: [
+      ['🚀', 'قُد الصاروخ بين الكواكب، واجمع حروف الكلمة الظاهرة في الأعلى بالترتيب.'],
+      ['⭐', 'كل حرف صحيح يُطيل ذيل الصاروخ، وكل كلمة مكتملة تمنحك نقاطاً إضافية وكلمة أطول.'],
+      ['❤️', 'لديك ثلاثة قلوب: الحرف الخطأ يُنقص قلباً، والاصطدام بالذيل يُنهي الرحلة.'],
+      ['👆', 'حرّك الصاروخ بالسحب على الساحة أو بالأسهم.']] },
+    bubbles: { name: 'فقاعات الحروف', short: 'اسمع الحرف وافقع فقاعته', em: '🎈', modes: ['solo'], how: [], lv: { easy: '٣ فقاعات بطيئة، والحرف ظاهر', mid: '٤ فقاعات أسرع، والحرف ظاهر', hard: '٥ فقاعات، بالصوت فقط' } },
+    first: { name: 'أول حرف', short: 'بأيّ حرف تبدأ الصورة؟', em: '🦁', modes: ['solo'], how: [], lv: { easy: 'الاختيار من حرفين', mid: 'الاختيار من ٣ حروف', hard: 'من ٤ حروف، بينها حروف متشابهة' } },
+    build: { name: 'ركّب الكلمة', short: 'رتّب الحروف تحت الصورة', em: '🧩', modes: ['solo'], how: [], lv: { easy: 'كلمات قصيرة، والحروف ظاهرة خفيفة', mid: 'كلمات من ٣–٤ حروف وحرف زائد', hard: 'كلمات أطول وحرفان زائدان' } },
+    trace: { name: 'ارسم الحرف', short: 'امشِ بإصبعك على الحرف المنقّط', em: '✏️', modes: ['solo'], how: [], lv: { easy: 'رسم مرن', mid: 'دقة متوسطة', hard: 'دقة أعلى' } },
     harf: { name: 'إنسان حيوان', short: 'الكلاسيكية: «ستوب!» والتصحيح بالتصويت', em: '📝', modes: ['multi', 'paper'],
       how: [['🎡', 'تختار العجلة الحرف، ويكتب كل لاعب في الفئات: اسم وحيوان ونبات وجماد وبلاد.'], ['✋', 'أول من يُكمل يضغط «ستوب!»، ويبقى للبقية ٥ ثوانٍ.'], ['✅', 'التصحيح بالتصويت: الإجابة الفريدة ١٠ والمكررة ٥، ويمكنكم لعبها على الورق دون إنترنت.']] }
   };
@@ -69,9 +78,10 @@
       $('#cfYes').onclick = () => { closeSheet(); onYes(); }; $('#cfNo').onclick = closeSheet;
     });
   }
-  const ink = (c) => (c === 2 ? '#3A2A00' : '#fff');
+  const ink = (c) => ((+c || 0) % 12 === 2 ? '#3A2A00' : '#fff');
   function av(name, color, cls, online) {
-    const c = COLORS[color % COLORS.length] || COLORS[0];
+    const P = petOf(color), c = COLORS[P.c] || COLORS[0];
+    if (P.a && PETS[P.a]) return '<span class="av pet ' + (cls || '') + '" style="background:' + c + '" aria-hidden="true"><span class="pf">' + petSVG(P.a, P.h, 1) + '</span>' + (online ? '<i class="on"></i>' : '') + '</span>';
     const ch = String(name || '؟').trim().charAt(0) || '؟';
     return '<span class="av ' + (cls || '') + '" style="background:' + c + ';color:' + ink(color) + '" aria-hidden="true">' + esc(ch) + (online ? '<i class="on"></i>' : '') + '</span>';
   }
@@ -121,6 +131,8 @@
     if (v === 'history') renderHistory();
     if (v === 'points') renderPoints();
     if (v === 'settings') renderSettings();
+    if (v === 'kids') { renderKids(); voiceSync(); }
+    if (v === 'home' || v === 'points' || v === 'kids') setTimeout(() => { if (current === v) stickerCheck(); }, 450);
     window.scrollTo(0, 0);
     if (v !== 'game') schedulePoll();
   }
@@ -162,6 +174,13 @@
     if (a) $('#btnResume').onclick = () => enterGame(S.active.g, S.active.t, S.active.me);
     renderGames();
     renderGroupBox();
+    const hp = $('#homePet');
+    if (hp) { hp.innerHTML = myAv('md') + '<span class="hst">' + myStars() + ' ' + STAR + '</span>' + (S.pet && S.pet.a ? '' : '<span class="hnew">اختر شخصيتك</span>'); hp.onclick = petSheet; }
+    const kb = $('#kidsBox');
+    if (kb) {
+      kb.innerHTML = '<button class="kban" id="btnKids"><span class="kbi"><i class="b1">ب</i><i class="b2">🦁</i><i class="b3">✏️</i><i class="b4">🎨</i></span><span class="kbt"><b>ركن الصغار</b><small>فقاعات الحروف · أول حرف · ركّب الكلمة · الرسم</small></span><span class="new">جديد</span></button>';
+      $('#btnKids').onclick = () => { SND.pop(); show('kids'); };
+    }
     const lb = $('#linkBox');
     if (lb) {
       const show = !isStandalone() && isIOS() && S.games.length && !S.linkHint;
@@ -250,7 +269,7 @@
           btn.disabled = true; btn.textContent = 'لحظة…';
           await ensureProfile();
           const ptok = S.prof && S.prof.tok, group = !!($('#cgGroup') && $('#cgGroup').getAttribute('aria-checked') === 'true');
-          const r = await api('/create', { kind, name: $('#cgName').value.trim() || KIND[kind].name, player: { name: me, color }, settings: st, ptok, group });
+          const r = await api('/create', { kind, name: $('#cgName').value.trim() || KIND[kind].name, player: { name: me, color: withPet(color) }, settings: st, ptok, group });
           btn.disabled = false; btn.textContent = 'أنشئ اللعبة';
           if (r.error) { $('#cgErr').textContent = errText(r.error); return; }
           closeSheet(); SND.pop();
@@ -272,7 +291,7 @@
         btn.disabled = true; btn.textContent = 'لحظة…';
         await ensureProfile();
         const ptok = S.prof && S.prof.tok, group = !!($('#cgGroup') && $('#cgGroup').getAttribute('aria-checked') === 'true');
-        const r = await api('/create', { name: $('#cgName').value.trim(), player: { name: me, color }, settings: st, ptok, group });
+        const r = await api('/create', { name: $('#cgName').value.trim(), player: { name: me, color: withPet(color) }, settings: st, ptok, group });
         btn.disabled = false; btn.textContent = 'أنشئ اللعبة';
         if (r.error) { $('#cgErr').textContent = errText(r.error); return; }
         closeSheet(); SND.pop();
@@ -316,7 +335,7 @@
         btn.disabled = true; btn.textContent = 'لحظة…';
         await ensureProfile();
         const ptok = S.prof && S.prof.tok;
-        const r = await api('/join', { code: c, player: { name: me, color }, ptok });
+        const r = await api('/join', { code: c, player: { name: me, color: withPet(color) }, ptok });
         btn.disabled = false; btn.textContent = 'انضمام';
         if (r.error) { $('#jnErr').textContent = errText(r.error); return; }
         closeSheet(); SND.pop();
@@ -451,13 +470,13 @@
   }
   function meSheet() {
     const me = meP();
-    sheet('<h2>اسمي ولوني</h2><input class="tin" id="meName" maxlength="20" value="' + esc(me.name) + '"><div class="colors big" id="cgColor" style="margin-top:14px">' + COLORS.map((c, i) => '<button type="button" data-c="' + i + '" style="background:' + c + '" class="' + (i === me.color ? 'on' : '') + '"></button>').join('') + '</div><button class="link-btn primary" id="meGo">حفظ</button>', (root) => {
+    sheet('<h2>اسمي ولوني</h2><input class="tin" id="meName" maxlength="20" value="' + esc(me.name) + '"><div class="colors big" id="cgColor" style="margin-top:14px">' + COLORS.map((c, i) => '<button type="button" data-c="' + i + '" style="background:' + c + '" class="' + (i === (me.color || 0) % 12 ? 'on' : '') + '"></button>').join('') + '</div><button class="link-btn primary" id="meGo">حفظ</button>', (root) => {
       $$('#cgColor button', root).forEach((b) => (b.onclick = () => $$('#cgColor button', root).forEach((x) => x.classList.toggle('on', x === b))));
       $('#meGo').onclick = async () => {
         const n = $('#meName').value.trim(); if (!n) return;
         const color = +$('#cgColor .on').dataset.c;
         S.name = n; S.color = color; save(); closeSheet();
-        await act({ a: 'me', player: { name: n, color } });
+        await act({ a: 'me', player: { name: n, color: withPet(color) } });
       };
     });
   }
@@ -816,18 +835,19 @@
     if (k === 'emoji') return '<span class="gi"><span class="e">🦁👑</span></span>';
     if (k === 'word') return '<span class="gi"><span class="wq"><i class="g">ك</i><i class="o">ت</i><i class="x">ا</i><i class="g">ب</i></span></span>';
     if (k === 'snake') return '<span class="gi"><span class="e">🐍</span><span class="t sm">ح</span></span>';
+    if (k === 'rocket') return '<span class="gi"><span class="e">🚀</span><span class="plt">🪐</span></span>';
     return '<span class="gi"><span class="pp"><svg viewBox="0 0 24 24" fill="none" stroke="#3C6189" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12h6M9 16h4"/></svg></span></span>';
   }
   function renderGames() {
     const box = $('#gamesBox'); if (!box) return;
     const MODE = { solo: ['فردي', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>'], multi: ['جماعي', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 2.9-5 6-5s5.4 1.8 6 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.3c2.6-.4 4.6 1.3 5 4.4"/></svg>'], paper: ['على ورقة', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'] };
     const modes = (k) => '<span class="modes">' + KIND[k].modes.map((m) => '<span>' + MODE[m][1] + MODE[m][0] + '</span>').join('') + '</span>';
-    box.innerHTML = ['race', 'word', 'emoji', 'snake', 'harf'].map((k) => '<button class="gcard ' + k + '" data-k="' + k + '">' + (KIND[k].isNew ? '<span class="new">جديدة</span>' : '') + kindIcon(k) +
-      (k === 'harf' ? '<span class="hb"><b>' + KIND[k].name + '</b>' + modes(k) + '</span>' : '<b>' + KIND[k].name + '</b>' + modes(k)) + '</button>').join('');
+    box.innerHTML = ['race', 'word', 'emoji', 'snake', 'rocket', 'harf'].map((k) => '<button class="gcard ' + k + '" data-k="' + k + '">' + (KIND[k].isNew ? '<span class="new">جديدة</span>' : '') + kindIcon(k) +
+      '<b>' + KIND[k].name + '</b>' + modes(k) + '</button>').join('');
     $$('.gcard', box).forEach((b) => (b.onclick = () => { SND.pop(); openKind(b.dataset.k); }));
   }
   function openKind(k) {
-    if (k === 'snake') return snakeSheet();
+    if (k === 'snake' || k === 'rocket') return snakeSheet(k);
     const K = KIND[k];
     const head = '<div class="kh"><span class="gcard ' + k + '" style="min-height:0;padding:8px;border-radius:18px;box-shadow:none">' + kindIcon(k) + '</span><span><h2>' + K.name + '</h2><small>' + K.short + '</small></span></div>';
     const how = '<ul class="ghow">' + K.how.map(([e, t]) => '<li><b>' + e + '</b><span>' + t + '</span></li>').join('') + '</ul>';
@@ -1148,7 +1168,7 @@
     SO.key = ''; soloRender();
   }
   function mSolo() {
-    const me = { id: 'me', name: S.name || 'أنت', color: S.color || 0, score: SO.me.score, done: !!SO.me.ans, me: true };
+    const me = { id: 'me', name: S.name || 'أنت', color: myColor(), score: SO.me.score, done: !!SO.me.ans, me: true };
     const bot = { id: 'bot', name: BOT.name, color: BOT.color, score: SO.bot.score, done: !!SO.bot.ans };
     const P = Object.assign({}, SO.prompt);
     if (SO.kind === 'emoji') { if (SO.phase === 'reveal' || Date.now() >= SO.starts + (SO.ends - SO.starts) / 2) P.h = String(P.a).trim()[0]; if (SO.phase !== 'reveal') delete P.a; }
@@ -1181,7 +1201,7 @@
     kRace(el, m, HS, sTop(), full);
   }
   function soloTick() {
-    if (!SO || SO.phase === 'done' || SO.kind === 'word' || SO.kind === 'snake') return;
+    if (!SO || SO.phase === 'done' || SO.kind === 'word' || SO.kind === 'snake' || SO.kind === 'kid') return;
     const now = Date.now();
     if (SO.phase === 'play') {
       if (soloKey() !== SO.key) { if (now >= SO.starts) { SND.go(); vib(40); } return soloRender(); }
@@ -1219,7 +1239,7 @@
     soloRound();
   }
   function soloRows() {
-    const r = [{ name: S.name || 'أنت', color: S.color || 0, score: SO.me.score }, { name: BOT.name, color: BOT.color, score: SO.bot.score, bot: true }].sort((a, b) => b.score - a.score);
+    const r = [{ name: S.name || 'أنت', color: myColor(), score: SO.me.score }, { name: BOT.name, color: BOT.color, score: SO.bot.score, bot: true }].sort((a, b) => b.score - a.score);
     let rank = 0, prev = null;
     return r.map((p, i) => { if (p.score !== prev) { rank = i + 1; prev = p.score; } return Object.assign({ rank }, p); });
   }
@@ -1326,20 +1346,23 @@
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   let SN = null, snRunning = false;
   function snKick() { if (!snRunning) { snRunning = true; requestAnimationFrame(snakeLoop); } }
-  function snakeSheet() {
-    const K = KIND.snake, last = (S.soloLast && S.soloLast.snake) || {}, lv = last.lv || 'easy', best = S.snakeBest || {};
-    const head = '<div class="kh"><span class="gcard snake" style="min-height:0;padding:8px;border-radius:18px;box-shadow:none">' + kindIcon('snake') + '</span><span><h2>' + K.name + '</h2><small>' + K.short + '</small></span></div>';
+  function snakeSheet(k) {
+    k = k === 'rocket' ? 'rocket' : 'snake';
+    const K = KIND[k], last = (S.soloLast && S.soloLast[k]) || {}, lv = last.lv || 'easy', best = S[k + 'Best'] || {};
+    const head = '<div class="kh"><span class="gcard ' + k + '" style="min-height:0;padding:8px;border-radius:18px;box-shadow:none">' + kindIcon(k) + '</span><span><h2>' + K.name + '</h2><small>' + K.short + '</small></span></div>';
     sheet(head + '<ul class="ghow">' + K.how.map(([e, t]) => '<li><b>' + e + '</b><span>' + t + '</span></li>').join('') + '</ul>' +
       '<div class="flabel">المستوى</div><div class="lvl" id="snLv">' + Object.keys(SN_LV).map((x) => '<button type="button" data-v="' + x + '" class="' + (x === lv ? 'on' : '') + '">' + SN_LV[x].n + '<small>' + SN_LV[x].d + '</small>' + (best[x] ? '<small style="color:var(--accent);font-weight:700">الأفضل ' + best[x] + '</small>' : '') + '</button>').join('') + '</div>' +
       '<button class="link-btn primary" id="snGo">' + IC.play + 'ابدأ</button>', (root) => {
       $$('#snLv button', root).forEach((b) => (b.onclick = () => $$('#snLv button', root).forEach((x) => x.classList.toggle('on', x === b))));
-      $('#snGo').onclick = () => { const v = $('#snLv .on').dataset.v; S.soloLast = Object.assign({}, S.soloLast, { snake: { lv: v } }); save(); closeSheet(); snakeStart(v); };
+      $('#snGo').onclick = () => { const v = $('#snLv .on').dataset.v; S.soloLast = Object.assign({}, S.soloLast, { [k]: { lv: v } }); save(); closeSheet(); snakeStart(v, k); };
     });
   }
-  function snakeStart(lv) {
+  function snakeStart(lv, k) {
     S.soloN = (S.soloN || 0) + 1; save();
+    k = k === 'rocket' ? 'rocket' : 'snake';
     const L = SN_LV[lv], cx = Math.floor(SN_COLS / 2), cy = Math.floor(SN_ROWS / 2);
     SN = { lv, L, body: [[cx, cy], [cx + 1, cy], [cx + 2, cy]], dir: 'left', queue: [], grow: 0, hearts: SN_HEARTS, score: 0, words: [], word: null, idx: 0, items: [], ms: L.ms,
+      k, sky: k === 'rocket' ? Array.from({ length: 46 }, () => [Math.random(), Math.random(), 0.5 + Math.random() * 1.3, Math.random() * 6]) : null,
       phase: 'count', starts: Date.now() + 3000, last: 0, fx: [], flash: 0, pid: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: S.soloN, created: Date.now() };
     SO = { kind: 'snake', phase: 'play', lv };
     snakeWord();
@@ -1370,9 +1393,9 @@
   }
   function snakeUI() {
     const el = $('#v-solo');
-    el.innerHTML = '<header class="gtop"><div class="gr"><button class="icb" id="sBack" aria-label="رجوع">' + IC.back + '</button><div class="gname"><b>' + KIND.snake.name + '</b><small>فردي · ' + SN.L.n + '</small></div><span class="rchip" id="snScore">0</span></div></header>' +
+    el.innerHTML = '<header class="gtop"><div class="gr"><button class="icb" id="sBack" aria-label="رجوع">' + IC.back + '</button><div class="gname"><b>' + KIND[SN.k].name + '</b><small>فردي · ' + SN.L.n + '</small></div><span class="rchip" id="snScore">0</span></div></header>' +
       '<div class="snw"><div class="snc" id="snCat"></div><div class="snt" id="snTiles"></div><div class="snh" id="snHearts"></div></div>' +
-      '<div class="snb" id="snBoard"><canvas id="snCv"></canvas><div class="snov" id="snOv"></div></div>' +
+      '<div class="snb' + (SN.k === 'rocket' ? ' space' : '') + '" id="snBoard"><canvas id="snCv"></canvas><div class="snov" id="snOv"></div></div>' +
       '<div class="dpad" id="snPad"><button data-d="up" aria-label="أعلى">' + snArrow(0) + '</button><button data-d="left" aria-label="يسار">' + snArrow(270) + '</button><button data-d="down" aria-label="أسفل">' + snArrow(180) + '</button><button data-d="right" aria-label="يمين">' + snArrow(90) + '</button></div>';
     $('#sBack').onclick = snakeQuit;
     $$('#snPad button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); snTurn(b.dataset.d); }));
@@ -1485,10 +1508,14 @@
   function snakeDraw() {
     const c = SN && SN.ctx; if (!c) return;
     const z = SN.cell, W = z * SN_COLS, Hh = z * SN_ROWS, C = snColors(), now = Date.now();
+    const RK = SN.k === 'rocket';
     c.clearRect(0, 0, W, Hh);
-    c.fillStyle = C.bg; c.fillRect(0, 0, W, Hh);
-    c.fillStyle = C.a;
-    for (let y = 0; y < SN_ROWS; y++) for (let x = 0; x < SN_COLS; x++) if ((x + y) % 2) c.fillRect(x * z, y * z, z, z);
+    if (RK) rkBg(c, W, Hh, z, now);
+    else {
+      c.fillStyle = C.bg; c.fillRect(0, 0, W, Hh);
+      c.fillStyle = C.a;
+      for (let y = 0; y < SN_ROWS; y++) for (let x = 0; x < SN_COLS; x++) if ((x + y) % 2) c.fillRect(x * z, y * z, z, z);
+    }
     if (SN.flash && now - SN.flash < 260) { c.fillStyle = 'rgba(226,75,60,' + (0.28 * (1 - (now - SN.flash) / 260)) + ')'; c.fillRect(0, 0, W, Hh); }
     // الحروف
     const next = SN.word && SN.word.ch[SN.idx];
@@ -1496,15 +1523,17 @@
     for (const it of SN.items) {
       const age = Math.min(1, (now - it.born) / 220), s = z * (0.72 + 0.14 * age), ox = it.x * z + (z - s) / 2, oy = it.y * z + (z - s) / 2;
       const hint = SN.L.hint && it.ch === next;
+      if (RK) { rkItem(c, it.ch, ox + s / 2, oy + s / 2, s / 2, hint); continue; }
       c.fillStyle = C.edge; rr(c, ox, oy + 2.5, s, s, s * 0.28); c.fill();
       c.fillStyle = hint ? '#FFD08A' : C.tile; rr(c, ox, oy, s, s, s * 0.28); c.fill();
       if (hint) { c.strokeStyle = '#F5841F'; c.lineWidth = 2; rr(c, ox + 1, oy + 1, s - 2, s - 2, s * 0.26); c.stroke(); }
       c.fillStyle = C.ink; c.font = '800 ' + Math.round(s * 0.62) + 'px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif';
       c.fillText(it.ch, ox + s / 2, oy + s / 2 + s * 0.1);
     }
-    // الثعبان
+    // الثعبان (أو الصاروخ وذيله)
     const n = SN.body.length;
-    for (let i = n - 1; i >= 0; i--) {
+    if (RK) rkBody(c, z, now);
+    else for (let i = n - 1; i >= 0; i--) {
       const [x, y] = SN.body[i], k = n > 1 ? i / (n - 1) : 0;
       const pad = i === 0 ? z * 0.04 : z * (0.1 + 0.06 * k);
       const r = Math.round(245 + (22 - 245) * k), g = Math.round(132 + (160 - 132) * k), bl = Math.round(31 + (143 - 31) * k);
@@ -1512,7 +1541,7 @@
       rr(c, x * z + pad, y * z + pad, z - pad * 2, z - pad * 2, (z - pad * 2) * 0.38); c.fill();
     }
     // العيون
-    if (n) {
+    if (n && !RK) {
       const [hx, hy] = SN.body[0], d = DIRS[SN.dir], cx = hx * z + z / 2, cy = hy * z + z / 2, px = -d[1], py = d[0];
       for (const sgn of [-1, 1]) {
         const ex = cx + d[0] * z * 0.14 + px * sgn * z * 0.2, ey = cy + d[1] * z * 0.14 + py * sgn * z * 0.2;
@@ -1524,7 +1553,7 @@
     SN.fx = SN.fx.filter((f) => now - f.t < 900);
     for (const f of SN.fx) {
       const p = (now - f.t) / 900;
-      c.globalAlpha = 1 - p; c.fillStyle = f.ok ? '#17865A' : '#D9412F';
+      c.globalAlpha = 1 - p; c.fillStyle = f.ok ? (RK ? '#7CF2B4' : '#17865A') : (RK ? '#FF7A7A' : '#D9412F');
       c.font = '800 ' + Math.round(z * (f.big ? 0.6 : 0.55)) + 'px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif';
       const fx = Math.min(W - z * 2, Math.max(z * 2, f.x * z + z / 2));
       c.fillText(f.txt, fx, f.y * z + z / 2 - p * z * 1.2);
@@ -1532,18 +1561,18 @@
     }
     // العد التنازلي
     if (SN.phase === 'count') {
-      c.fillStyle = 'rgba(10,60,55,.35)'; c.fillRect(0, 0, W, Hh);
+      c.fillStyle = RK ? 'rgba(5,8,30,.45)' : 'rgba(10,60,55,.35)'; c.fillRect(0, 0, W, Hh);
       c.fillStyle = '#fff'; c.font = '800 ' + Math.round(z * 2.6) + 'px -apple-system,"SF Pro Rounded",system-ui,sans-serif';
       c.fillText(String(Math.max(1, Math.ceil((SN.starts - now) / 1000))), W / 2, Hh / 2);
     }
   }
   function snOver(why) {
     SN.phase = 'over'; SO.phase = 'done'; SND.stop(); vib([80, 40, 120]);
-    const best = S.snakeBest = Object.assign({}, S.snakeBest), rec = SN.score > (best[SN.lv] || 0);
+    const bk = SN.k + 'Best', best = S[bk] = Object.assign({}, S[bk]), rec = SN.score > (best[SN.lv] || 0);
     if (rec) best[SN.lv] = SN.score;
     // تُحفظ في السجل ونقاطي
     const name = S.name || 'أنت';
-    S.games.unshift({ solo: true, pid: SN.pid, n: SN.n, kind: 'snake', name: KIND.snake.name, status: 'done', lv: SN.lv, players: [{ name, color: S.color || 0, score: SN.score }], winners: [], words: SN.words.map((x) => x.w), wordsN: SN.words.length, rounds: SN.words.length, created: SN.created, finished: Date.now(), synced: false });
+    S.games.unshift({ solo: true, pid: SN.pid, n: SN.n, kind: SN.k, name: KIND[SN.k].name, status: 'done', lv: SN.lv, players: [{ name, color: myColor(), score: SN.score }], winners: [], words: SN.words.map((x) => x.w), wordsN: SN.words.length, rounds: SN.words.length, created: SN.created, finished: Date.now(), synced: false });
     save(); clearTimeout(paperSyncT); paperSyncT = setTimeout(() => syncMe(), 2000);
     const stars = HD.snakeStars(SN.words.length);
     setTimeout(() => {
@@ -1555,10 +1584,10 @@
         '<button class="link-btn primary" id="snAgain">' + IC.play + 'العب مرة أخرى</button><div class="row2"><button class="link-btn" id="snShare">' + IC.share + 'مشاركة</button><button class="link-btn" id="snHome">الرئيسية</button></div></div>';
       ov.classList.add('on');
       if (rec && SN.score) confetti();
-      $('#snAgain').onclick = () => snakeStart(SN.lv);
+      $('#snAgain').onclick = () => snakeStart(SN.lv, SN.k);
       $('#snHome').onclick = () => { SN = null; SO = null; show('home'); };
       $('#snShare').onclick = async () => {
-        const text = 'ثعبان الحروف في حرف 🐍 حصلت على ' + SN.score + ' نقطة وأكملت ' + SN.words.length + ' كلمات (' + SN.L.n + ')\n' + SITE;
+        const text = KIND[SN.k].name + ' في حرف ' + KIND[SN.k].em + ' حصلت على ' + SN.score + ' نقطة وأكملت ' + SN.words.length + ' كلمات (' + SN.L.n + ')\n' + SITE;
         if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(text); toast('تم نسخ النتيجة'); } catch (e) {}
       };
@@ -1572,6 +1601,687 @@
     confirmSheet('الخروج من اللعبة؟', 'لن تُحفظ اللعبة إذا خرجت قبل نهايتها.', 'خروج', () => { SN = null; SO = null; show('home'); });
   }
 
+  /* ----- صاروخ الحروف: رسم الفضاء على محرك الثعبان نفسه ----- */
+  function rkPlanet(c, x, y, r, a, b, ring) {
+    const g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r); g.addColorStop(0, b); g.addColorStop(1, a);
+    c.globalAlpha = 0.85; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    if (ring) { c.strokeStyle = 'rgba(255,214,150,.55)'; c.lineWidth = r * 0.16; c.beginPath(); c.ellipse(x, y, r * 1.6, r * 0.42, -0.35, 0, 7); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  function rkBg(c, W, Hh, z, now) {
+    const g = c.createLinearGradient(0, 0, W * 0.3, Hh); g.addColorStop(0, '#0A0F33'); g.addColorStop(0.6, '#1A1450'); g.addColorStop(1, '#2C1660');
+    c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+    rkPlanet(c, W * 0.84, Hh * 0.11, z * 1.15, '#E0782F', '#FFC27A', true);
+    rkPlanet(c, W * 0.1, Hh * 0.9, z * 1.7, '#3E6FD8', '#9CC0FF', false);
+    rkPlanet(c, W * 0.12, Hh * 0.2, z * 0.45, '#8E5BD8', '#D6B8FF', false);
+    for (const st of SN.sky || []) { c.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(now / 900 + st[3])); c.fillStyle = '#fff'; c.beginPath(); c.arc(st[0] * W, st[1] * Hh, st[2], 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  function rkItem(c, ch, x, y, r, hint) {
+    c.save();
+    c.shadowColor = hint ? 'rgba(255,196,90,.95)' : 'rgba(150,190,255,.75)'; c.shadowBlur = r * 0.9;
+    const g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); g.addColorStop(0, hint ? '#FFF6C8' : '#FFFFFF'); g.addColorStop(1, hint ? '#FFB23F' : '#AFC6FF');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore();
+    c.fillStyle = '#1B1F4B'; c.font = '800 ' + Math.round(r * 1.22) + 'px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif';
+    c.fillText(ch, x, y + r * 0.2);
+  }
+  function rkBody(c, z, now) {
+    const n = SN.body.length;
+    for (let i = n - 1; i >= 1; i--) {
+      const [x, y] = SN.body[i], k = n > 2 ? (i - 1) / (n - 2) : 0, r = z * (0.34 - 0.12 * k);
+      const col = [Math.round(255 + (185 - 255) * k), Math.round(209 + (131 - 209) * k), Math.round(102 + (255 - 102) * k)];
+      c.save(); c.shadowColor = 'rgb(' + col + ')'; c.shadowBlur = z * 0.5; c.globalAlpha = 1 - 0.35 * k;
+      c.fillStyle = 'rgb(' + col + ')'; c.beginPath(); c.arc(x * z + z / 2, y * z + z / 2, r, 0, 7); c.fill(); c.restore();
+    }
+    if (!n) return;
+    const [hx, hy] = SN.body[0], d = DIRS[SN.dir], cx = hx * z + z / 2, cy = hy * z + z / 2;
+    // لهب خلف الصاروخ
+    const fl = 0.22 + 0.08 * Math.sin(now / 60);
+    c.save(); c.shadowColor = '#FF9A3D'; c.shadowBlur = z * 0.6; c.fillStyle = '#FFB547';
+    c.beginPath(); c.arc(cx - d[0] * z * 0.42, cy - d[1] * z * 0.42, z * fl, 0, 7); c.fill(); c.restore();
+    c.save(); c.translate(cx, cy); c.rotate(Math.atan2(d[1], d[0]) + Math.PI / 4);
+    c.font = Math.round(z * 0.98) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('🚀', 0, z * 0.04); c.restore();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+  }
+
+  /* ================= 1.6: الشخصيات — حيوان لكل لاعب يكبر مع النجوم =================
+     تُرسل للسيرفر داخل رقم اللون نفسه: لون + 12×(حيوان + 16×إكسسوار)، فالنسخ القديمة تقرأ اللون بباقي القسمة على 12 */
+  const PET_N = 16;
+  const petOf = (color) => { const c = Math.max(0, +color || 0); return { c: c % 12, a: Math.floor(c / 12) % PET_N, h: Math.floor(c / 192) % PET_N }; };
+  const myColor = () => ((S.color || 0) % 12) + 12 * (((S.pet && S.pet.a) || 0) + PET_N * ((S.pet && S.pet.h) || 0));
+  const withPet = (c) => ((+c || 0) % 12) + (myColor() - ((S.color || 0) % 12));
+  const PK = '#2A1E17';
+  const pEyes = (y, dx, s) => [50 - dx, 50 + dx].map((x) => `<ellipse cx="${x}" cy="${y}" rx="${(4.3 * s).toFixed(2)}" ry="${(5 * s).toFixed(2)}" fill="${PK}"/><circle cx="${(x + 1.4 * s).toFixed(2)}" cy="${(y - 1.9 * s).toFixed(2)}" r="${(1.6 * s).toFixed(2)}" fill="#fff"/>`).join('');
+  const pBlush = (y, dx) => `<circle cx="${50 - dx}" cy="${y}" r="5" fill="#FF6F80" opacity=".35"/><circle cx="${50 + dx}" cy="${y}" r="5" fill="#FF6F80" opacity=".35"/>`;
+  const pCatM = (y, col) => `<path d="M50 ${y - 3}V${y}M45.5 ${y + 0.5}Q47.8 ${y + 3.5} 50 ${y}Q52.2 ${y + 3.5} 54.5 ${y + 0.5}" fill="none" stroke="${col || PK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const pSmile = (y, w, col) => `<path d="M${50 - w} ${y}Q50 ${y + w * 0.9} ${50 + w} ${y}" fill="none" stroke="${col || PK}" stroke-width="2.3" stroke-linecap="round"/>`;
+  const PETS = [null,
+    { n: 'أسد', ey: 54, ex: 9.5, d: (s, b) => Array.from({ length: 12 }, (_, i) => { const t = i * Math.PI / 6; return `<circle cx="${(50 + 30 * Math.cos(t)).toFixed(1)}" cy="${(57 + 30 * Math.sin(t)).toFixed(1)}" r="10" fill="#E0892E"/>`; }).join('') +
+      `<circle cx="50" cy="57" r="31" fill="#E0892E"/><circle cx="31" cy="38" r="7" fill="#F5C463"/><circle cx="69" cy="38" r="7" fill="#F5C463"/><circle cx="31" cy="38" r="3.5" fill="#DF9F48"/><circle cx="69" cy="38" r="3.5" fill="#DF9F48"/><circle cx="50" cy="59" r="24" fill="#F5C463"/><ellipse cx="50" cy="68.5" rx="10.5" ry="7.5" fill="#FFE6B0"/>` +
+      pEyes(54, 9.5, s) + (b ? pBlush(64, 15) : '') + `<path d="M46.4 63.2h7.2l-3.6 4.2z" fill="#6B3E1E"/>` + pCatM(71.5, '#6B3E1E') },
+    { n: 'قطة', ey: 56, ex: 10, d: (s, b) => `<path d="M26 50 30 21 47 37z" fill="#B9C0CB"/><path d="M74 50 70 21 53 37z" fill="#B9C0CB"/><path d="M31 42 32.5 28 41 36z" fill="#F4A3B4"/><path d="M69 42 67.5 28 59 36z" fill="#F4A3B4"/><ellipse cx="50" cy="58" rx="26" ry="23" fill="#B9C0CB"/>` +
+      `<path d="M50 36.5v6M44 37.5l1.5 5M56 37.5l-1.5 5" stroke="#8E97A5" stroke-width="2.4" stroke-linecap="round"/>` + pEyes(56, 10, s) + (b ? pBlush(65, 16) : '') + `<path d="M47.5 63.3h5l-2.5 3z" fill="#F27C93"/>` + pCatM(69.5) +
+      `<path d="M23 63h10M23.5 68.5l9.5-2.2M77 63H67M76.5 68.5 67 66.3" stroke="#6F7885" stroke-width="1.4" stroke-linecap="round"/>` },
+    { n: 'أرنب', ey: 58, ex: 9, d: (s, b) => `<ellipse cx="39" cy="22" rx="7.5" ry="19" fill="#F3EFE8"/><ellipse cx="61" cy="22" rx="7.5" ry="19" fill="#F3EFE8"/><ellipse cx="39" cy="23" rx="3.6" ry="14" fill="#F6B3C2"/><ellipse cx="61" cy="23" rx="3.6" ry="14" fill="#F6B3C2"/><ellipse cx="50" cy="60" rx="25" ry="22" fill="#F3EFE8"/>` +
+      pEyes(57, 9, s) + (b ? pBlush(66, 15) : '') + `<ellipse cx="50" cy="65" rx="3.2" ry="2.4" fill="#F27C93"/>` + pCatM(70) + `<rect x="47.6" y="70.3" width="4.8" height="4.6" rx="1" fill="#fff" stroke="#D9D2C7" stroke-width=".8"/>` },
+    { n: 'دب', ey: 55, ex: 10, d: (s, b) => `<circle cx="29" cy="37" r="10" fill="#9C6638"/><circle cx="71" cy="37" r="10" fill="#9C6638"/><circle cx="29" cy="37" r="5.5" fill="#D29C6A"/><circle cx="71" cy="37" r="5.5" fill="#D29C6A"/><circle cx="50" cy="59" r="26" fill="#9C6638"/><ellipse cx="50" cy="68" rx="11" ry="8.5" fill="#E2BE90"/>` +
+      pEyes(55, 10, s) + (b ? pBlush(64, 17) : '') + `<ellipse cx="50" cy="64" rx="4.6" ry="3.3" fill="${PK}"/>` + `<path d="M50 67.3v2.6M46 70.5Q50 74 54 70.5" fill="none" stroke="${PK}" stroke-width="2" stroke-linecap="round"/>` },
+    { n: 'باندا', ey: 56, ex: 9.5, d: (s, b) => `<circle cx="29" cy="36" r="9.5" fill="#2B2B30"/><circle cx="71" cy="36" r="9.5" fill="#2B2B30"/><ellipse cx="50" cy="59" rx="26" ry="24" fill="#FAFAF7"/>` +
+      `<ellipse cx="40.5" cy="56" rx="7.5" ry="9" fill="#2B2B30" transform="rotate(25 40.5 56)"/><ellipse cx="59.5" cy="56" rx="7.5" ry="9" fill="#2B2B30" transform="rotate(-25 59.5 56)"/>` +
+      `<circle cx="40.5" cy="55.5" r="${3.4 * s}" fill="#fff"/><circle cx="41.2" cy="56" r="${2 * s}" fill="${PK}"/><circle cx="59.5" cy="55.5" r="${3.4 * s}" fill="#fff"/><circle cx="60.2" cy="56" r="${2 * s}" fill="${PK}"/>` +
+      (b ? pBlush(66, 17) : '') + `<ellipse cx="50" cy="65" rx="4" ry="2.8" fill="${PK}"/><path d="M50 67.5v2M46.5 70Q50 73 53.5 70" fill="none" stroke="${PK}" stroke-width="2" stroke-linecap="round"/>` },
+    { n: 'ثعلب', ey: 55, ex: 10, d: (s, b) => `<path d="M24 47 27 19 45 34z" fill="#EE7A2D"/><path d="M76 47 73 19 55 34z" fill="#EE7A2D"/><path d="M29.5 39 30.5 26 39 33.5z" fill="#3A2418"/><path d="M70.5 39 69.5 26 61 33.5z" fill="#3A2418"/><ellipse cx="50" cy="57" rx="26" ry="22" fill="#EE7A2D"/>` +
+      `<path d="M24.5 58Q37 60 50 73Q63 60 75.5 58Q73 79 50 81Q27 79 24.5 58z" fill="#FFF4EA"/>` + pEyes(54, 10, s) + (b ? pBlush(64, 17) : '') + `<ellipse cx="50" cy="70.5" rx="3.6" ry="2.8" fill="${PK}"/><path d="M46.5 74.5Q50 77 53.5 74.5" fill="none" stroke="${PK}" stroke-width="1.8" stroke-linecap="round"/>` },
+    { n: 'بومة', ey: 55, ex: 11, d: (s, b) => `<path d="M27 42 29 23 42 34z" fill="#8A6448"/><path d="M73 42 71 23 58 34z" fill="#8A6448"/><ellipse cx="50" cy="60" rx="27" ry="25" fill="#8A6448"/><circle cx="39" cy="55" r="11" fill="#F3E3C6"/><circle cx="61" cy="55" r="11" fill="#F3E3C6"/>` +
+      `<circle cx="39" cy="55" r="${6 * s}" fill="${PK}"/><circle cx="${41 + 0.5 * s}" cy="${52.6}" r="${2 * s}" fill="#fff"/><circle cx="61" cy="55" r="${6 * s}" fill="${PK}"/><circle cx="${63 + 0.5 * s}" cy="52.6" r="${2 * s}" fill="#fff"/>` +
+      (b ? pBlush(67, 19) : '') + `<path d="M46.5 62.5h7L50 69z" fill="#F2A33A"/><path d="M40 76q3 3 6 0M47 78q3 3 6 0M54 76q3 3 6 0" fill="none" stroke="#6E4E36" stroke-width="1.8" stroke-linecap="round"/>` },
+    { n: 'بطريق', ey: 57, ex: 8.5, d: (s, b) => `<ellipse cx="50" cy="58" rx="27" ry="25" fill="#2F3640"/><circle cx="41" cy="60" r="12" fill="#fff"/><circle cx="59" cy="60" r="12" fill="#fff"/><ellipse cx="50" cy="68" rx="15" ry="10" fill="#fff"/>` +
+      pEyes(57, 8.5, s) + (b ? pBlush(66, 14) : '') + `<ellipse cx="50" cy="66" rx="5.5" ry="3.4" fill="#F6A33C"/>` },
+    { n: 'ضفدع', ey: 35, ex: 15, d: (s, b) => `<circle cx="35" cy="37" r="10.5" fill="#69BF57"/><circle cx="65" cy="37" r="10.5" fill="#69BF57"/><ellipse cx="50" cy="61" rx="28" ry="21" fill="#69BF57"/>` +
+      `<circle cx="35" cy="36" r="6.8" fill="#fff"/><circle cx="65" cy="36" r="6.8" fill="#fff"/><circle cx="35.5" cy="37" r="${3.8 * s}" fill="${PK}"/><circle cx="65.5" cy="37" r="${3.8 * s}" fill="${PK}"/><circle cx="36.6" cy="35.2" r="1.3" fill="#fff"/><circle cx="66.6" cy="35.2" r="1.3" fill="#fff"/>` +
+      (b ? pBlush(62, 18) : '') + `<circle cx="46" cy="56" r="1.3" fill="#2F6B26"/><circle cx="54" cy="56" r="1.3" fill="#2F6B26"/>` + `<path d="M35 63Q50 75 65 63" fill="none" stroke="#2F6B26" stroke-width="2.6" stroke-linecap="round"/>` },
+    { n: 'فيل', ey: 51, ex: 9, d: (s, b) => `<ellipse cx="24" cy="55" rx="15" ry="18" fill="#98A6B8"/><ellipse cx="76" cy="55" rx="15" ry="18" fill="#98A6B8"/><ellipse cx="24" cy="56" rx="9" ry="12" fill="#F2B8C6"/><ellipse cx="76" cy="56" rx="9" ry="12" fill="#F2B8C6"/><ellipse cx="50" cy="54" rx="22" ry="22" fill="#AAB7C7"/>` +
+      `<path d="M44.5 62Q43.5 78 52 82.5Q58.5 84.5 59.5 78Q55 79.5 53.2 75Q52 70 55.5 62z" fill="#AAB7C7"/>` + pEyes(51, 9, s) + (b ? pBlush(60, 15) : '') },
+    { n: 'جمل', ey: 52, ex: 9, d: (s, b) => `<ellipse cx="29" cy="41" rx="5" ry="8" fill="#C8955A" transform="rotate(-35 29 41)"/><ellipse cx="71" cy="41" rx="5" ry="8" fill="#C8955A" transform="rotate(35 71 41)"/><ellipse cx="50" cy="58" rx="22" ry="25" fill="#D9AA6C"/>` +
+      `<path d="M41 36q3-9 9-4q4-7 9 1q-9 2.5-18 3z" fill="#A8743E"/><ellipse cx="50" cy="72" rx="15" ry="10" fill="#E9C894"/>` + pEyes(52, 9, s) +
+      `<path d="M38 47.5l-2.5-2M42 46.3l-1-2.6M62 47.5l2.5-2M58 46.3l1-2.6" stroke="${PK}" stroke-width="1.4" stroke-linecap="round"/>` + (b ? pBlush(61, 15) : '') +
+      `<ellipse cx="45" cy="70" rx="2" ry="1.4" fill="${PK}"/><ellipse cx="55" cy="70" rx="2" ry="1.4" fill="${PK}"/><path d="M45 76Q50 79 55 76" fill="none" stroke="${PK}" stroke-width="1.8" stroke-linecap="round"/>` },
+    { n: 'ديناصور', ey: 52, ex: 10, d: (s, b) => `<path d="M33 37 37.5 24 44 34.5zM43.5 33 50 18 56.5 33zM56 34.5 62.5 24 67 37z" fill="#F5C342"/><ellipse cx="50" cy="58" rx="27" ry="24" fill="#57B38C"/><ellipse cx="50" cy="68" rx="16" ry="10" fill="#7DCBA8"/>` +
+      `<circle cx="29.5" cy="58" r="3" fill="#46A07B"/><circle cx="70" cy="60" r="2.5" fill="#46A07B"/><circle cx="66" cy="45" r="2" fill="#46A07B"/>` + pEyes(52, 10, s) + (b ? pBlush(61, 18) : '') +
+      `<circle cx="45" cy="65.5" r="1.5" fill="#2F7255"/><circle cx="55" cy="65.5" r="1.5" fill="#2F7255"/><path d="M42 71Q50 77 58 71" fill="none" stroke="#2F7255" stroke-width="2.2" stroke-linecap="round"/>` }
+  ];
+  // الإكسسوارات تُفتح بالنجوم
+  const HATS = [null,
+    { n: 'فيونكة', need: 0, d: () => `<g transform="translate(67 31) rotate(18)"><path d="M0 0-11-7.5v15zM0 0 11-7.5v15z" fill="#FF5C8A"/><circle r="3.6" fill="#E23D6F"/></g>` },
+    { n: 'قبعة حفلة', need: 10, d: () => `<path d="M38 33 50 4 62 33z" fill="#4FB6F5"/><path d="M41.6 25h16.8M44.6 18h10.8M47.5 11h5" stroke="#FFD34D" stroke-width="3.2"/><circle cx="50" cy="4.5" r="4.2" fill="#FF5C8A"/>` },
+    { n: 'نظارة', need: 30, d: (P) => { const y = P.ey, x1 = 50 - P.ex, x2 = 50 + P.ex; return `<rect x="${x1 - 7.5}" y="${y - 6}" width="15" height="12" rx="5" fill="#1E2430"/><rect x="${x2 - 7.5}" y="${y - 6}" width="15" height="12" rx="5" fill="#1E2430"/><path d="M${x1 + 7.5} ${y - 2}Q50 ${y - 5} ${x2 - 7.5} ${y - 2}" fill="none" stroke="#1E2430" stroke-width="2.4"/><path d="M${x1 - 4} ${y - 2.5}l3-2.5M${x2 - 4} ${y - 2.5}l3-2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`; } },
+    { n: 'سماعات', need: 60, d: () => `<path d="M23 53Q23 17 50 17Q77 17 77 53" fill="none" stroke="#3A3F4A" stroke-width="5.5" stroke-linecap="round"/><rect x="15.5" y="45" width="13" height="18" rx="5.5" fill="#FF5C8A"/><rect x="71.5" y="45" width="13" height="18" rx="5.5" fill="#FF5C8A"/>` },
+    { n: 'قبعة ساحر', need: 100, d: () => `<path d="M34 31Q47 23 58 2Q60 18 68 31z" fill="#6A45C9"/><ellipse cx="50" cy="31.5" rx="23" ry="5.5" fill="#55339F"/><path d="M50 19l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="#FFD34D"/><circle cx="58" cy="25" r="1.5" fill="#FFD34D"/>` },
+    { n: 'شماغ وعقال', need: 150, d: () => `<defs><pattern id="shmP" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#D62F3A"/></pattern></defs>` +
+      `<path d="M21 70Q17 27 50 23Q83 27 79 70L73 74Q74 40 50 37Q26 40 27 74z" fill="url(#shmP)" stroke="#E8E2DA" stroke-width="1"/><ellipse cx="50" cy="28" rx="22" ry="5" fill="none" stroke="#1D1D1D" stroke-width="3.2"/><ellipse cx="50" cy="32.5" rx="24" ry="5.2" fill="none" stroke="#1D1D1D" stroke-width="3.2"/>` },
+    { n: 'تاج', need: 250, d: () => `<path d="M33 33V15l8.5 8.5L50 11l8.5 12.5L67 15v18z" fill="#FFC93C" stroke="#E0A419" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="25.5" r="2.8" fill="#E23D6F"/><circle cx="40" cy="28.5" r="2.1" fill="#4FB6F5"/><circle cx="60" cy="28.5" r="2.1" fill="#4FB6F5"/>` },
+    { n: 'خوذة الفضاء', need: 400, d: () => `<circle cx="50" cy="57" r="40" fill="rgba(170,220,255,.2)" stroke="#D6ECFF" stroke-width="3.2"/><path d="M27 36Q33 25 44 21" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".85"/><path d="M50 17V6" stroke="#D6ECFF" stroke-width="2.6"/><circle cx="50" cy="5" r="3.8" fill="#FF5C8A"/>` }
+  ];
+  // مراحل الشخصية (تكبر مع مجموع النجوم)
+  const PET_ST = [{ n: 'صغير', at: 0 }, { n: 'شاطر', at: 25 }, { n: 'بطل', at: 100 }, { n: 'أسطورة', at: 300 }];
+  const petStage = (stars) => { let i = 0; PET_ST.forEach((x, j) => { if (stars >= x.at) i = j; }); return i; };
+  function petSVG(a, h, st) {
+    const P = PETS[a]; if (!P) return '';
+    const baby = st === 0, sc = (g) => baby ? '<g transform="translate(50 64) scale(.86) translate(-50 -64)">' + g + '</g>' : g;
+    const H = HATS[h];
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + sc(P.d(baby ? 1.2 : 1, st >= 1)) + (H ? sc(H.d(P)) : '') + '</svg>';
+  }
+  // شخصيتي أنا (مع مرحلتها وإطارها)
+  function myStars() { try { return sumStars(myEntries()); } catch (e) { return 0; } }
+  function myAv(cls, stars) {
+    const a = (S.pet && S.pet.a) || 0, st = petStage(stars == null ? myStars() : stars);
+    if (!a) return av(S.name || 'أنت', S.color || 0, cls);
+    return '<span class="av pet st' + st + ' ' + (cls || '') + '" style="background:' + (COLORS[(S.color || 0) % 12] || COLORS[0]) + '" aria-hidden="true"><span class="pf">' + petSVG(a, (S.pet && S.pet.h) || 0, st) + '</span></span>';
+  }
+  function petSheet() {
+    const total = myStars(), st = petStage(total), nx = PET_ST[st + 1];
+    let a = (S.pet && S.pet.a) || 0, h = (S.pet && S.pet.h) || 0, c = (S.color || 0) % 12;
+    if (!a) a = 1 + Math.floor(Math.random() * (PETS.length - 1));
+    if (HATS[h] && HATS[h].need > total) h = 0;
+    const pct = nx ? Math.max(4, Math.round(100 * (total - PET_ST[st].at) / (nx.at - PET_ST[st].at))) : 100;
+    const one = (aa, hh, cls) => '<span class="av pet ' + cls + ' st' + st + '" style="background:' + COLORS[c] + '"><span class="pf">' + petSVG(aa, hh, st) + '</span></span>';
+    const draw = () => {
+      $('#ptPrev').innerHTML = one(a, h, 'xl');
+      $('#ptPN').textContent = PETS[a].n;
+      $('#ptA').innerHTML = PETS.map((P, i) => i ? '<button type="button" data-a="' + i + '" class="' + (i === a ? 'on' : '') + '">' + one(i, 0, 'md') + '<small>' + P.n + '</small></button>' : '').join('');
+      $('#ptC').innerHTML = COLORS.map((col, i) => '<button type="button" data-c="' + i + '" style="background:' + col + '" class="' + (i === c ? 'on' : '') + '" aria-label="لون ' + (i + 1) + '"></button>').join('');
+      $('#ptH').innerHTML = HATS.map((H, i) => { const lock = H && H.need > total; return '<button type="button" data-h="' + i + '" class="' + (i === h ? 'on' : '') + (lock ? ' lock' : '') + '"' + (lock ? ' aria-disabled="true"' : '') + '>' + one(a, i, 'md') + '<small>' + (i ? H.n : 'بدون') + '</small>' + (lock ? '<i class="lk">🔒 ' + H.need + ' ' + STAR + '</i>' : '') + '</button>'; }).join('');
+      $$('#ptA button').forEach((b) => (b.onclick = () => { a = +b.dataset.a; SND.pop(); draw(); }));
+      $$('#ptC button').forEach((b) => (b.onclick = () => { c = +b.dataset.c; draw(); }));
+      $$('#ptH button').forEach((b) => (b.onclick = () => { const i = +b.dataset.h; if (HATS[i] && HATS[i].need > total) { toast('تحتاج ' + HATS[i].need + ' نجمة لفتح «' + HATS[i].n + '»'); shakeIt(b); return; } h = i; SND.pop(); draw(); }));
+    };
+    sheet('<div class="pethero"><div id="ptPrev"></div><b id="ptPN"></b><small>«' + PET_ST[st].n + '»' + (nx ? ' · تبقّت ' + (nx.at - total) + ' نجمة ليصبح «' + nx.n + '»' : ' · وصل إلى أعلى مرحلة 👑') + '</small><div class="lvbar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="flabel">الشخصية</div><div class="petgrid" id="ptA"></div>' +
+      '<div class="flabel">اللون</div><div class="colors big" id="ptC"></div>' +
+      '<div class="flabel">الإكسسوار</div><div class="petgrid" id="ptH"></div>' +
+      '<button class="link-btn primary" id="ptSave">حفظ شخصيتي</button>', () => {
+      draw();
+      $('#ptSave').onclick = () => {
+        S.pet = { a, h }; S.color = c; save(); closeSheet(); SND.ok();
+        if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: myColor() });
+        toast('تم حفظ شخصيتك «' + PETS[a].n + '»');
+        if (current === 'home') renderHome(); else if (current === 'points') renderPoints(); else if (current === 'settings') renderSettings(); else if (current === 'kids') renderKids();
+      };
+    });
+  }
+
+  /* ================= 1.6: ألبوم الملصقات — ملصق لكل لعبة (ثابت لكل لعبة، فيتزامن مع السجل) ================= */
+  const STK_PAGES = [
+    { n: 'حيوانات', e: ['🦁', '🐯', '🐼', '🐨', '🦊', '🐰', '🐸', '🐵', '🦒', '🐘', '🦄', '🐉'] },
+    { n: 'البحر', e: ['🐠', '🐢', '🦀', '🐙', '🐬', '🐳', '🦈', '🦭', '🐧', '🐚', '⛵', '🧜‍♀️'] },
+    { n: 'الفضاء', e: ['⭐', '🌙', '🌍', '☀️', '🪐', '🚀', '🛸', '☄️', '🔭', '🛰️', '🧑‍🚀', '🌌'] },
+    { n: 'حلويات', e: ['🍓', '🍉', '🍪', '🍩', '🧁', '🍭', '🍦', '🍫', '🥞', '🍿', '🍰', '🎂'] }
+  ];
+  const STK = []; STK_PAGES.forEach((p, pi) => p.e.forEach((e, i) => STK.push({ e, p: pi, r: i >= 11 ? 2 : i >= 8 ? 1 : 0 })));
+  const STK_W = STK.map((x) => [10, 4, 1][x.r]), STK_T = STK_W.reduce((n, w) => n + w, 0);
+  const RARE = ['', 'نادر', 'أسطوري'];
+  function hash32(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function stickerOf(key) { let x = hash32('stk:' + key) % STK_T; for (let i = 0; i < STK.length; i++) { x -= STK_W[i]; if (x < 0) return i; } return 0; }
+  const entryKey = (e) => e.type === 'daily' ? 'd' + e.day : e.type === 'multi' ? 'g' + e.h.g : (e.h && e.h.pid) || '';
+  function album() {
+    const cnt = {}, keys = [];
+    for (const e of myEntries()) { const k = entryKey(e); if (!k) continue; keys.push(k); const i = stickerOf(k); cnt[i] = (cnt[i] || 0) + 1; }
+    return { cnt, keys, have: Object.keys(cnt).length };
+  }
+  const stkHTML = (i, n, cls) => '<span class="stk r' + STK[i].r + ' ' + (cls || '') + (n ? '' : ' no') + '"><em>' + STK[i].e + '</em>' + (n > 1 ? '<i>×' + n + '</i>' : '') + '</span>';
+  let alPage = 0;
+  function albumHTML(A) {
+    return '<div class="gl albc" id="albumBox"><div class="brh"><h2>ألبوم الملصقات</h2><span class="alc"><b class="ltr">' + A.have + '</b> / ' + STK.length + '</span></div>' +
+      '<div class="seg wide" id="alSeg">' + STK_PAGES.map((p, i) => '<button data-p="' + i + '" class="' + (i === alPage ? 'on' : '') + '">' + p.n + '</button>').join('') + '</div>' +
+      '<div class="stkg" id="alGrid">' + STK.map((x, i) => x.p === alPage ? stkHTML(i, A.cnt[i] || 0) : '').join('') + '</div>' +
+      '<small class="alh">كل لعبة تنهيها تعطيك ملصقاً، وبعضها نادر ' + '<span class="r1d"></span> وبعضها أسطوري <span class="r2d"></span></small></div>';
+  }
+  function bindAlbum(A) {
+    $$('#alSeg button').forEach((b) => (b.onclick = () => { alPage = +b.dataset.p; $$('#alSeg button').forEach((x) => x.classList.toggle('on', x === b)); $('#alGrid').innerHTML = STK.map((x, i) => x.p === alPage ? stkHTML(i, A.cnt[i] || 0) : '').join(''); }));
+  }
+  function stickerCheck() {
+    if ($('#sheetBg').classList.contains('on') || !$('#gate').hidden || window.HARF_NOSTK) return;   // HARF_NOSTK للاختبارات الآلية القديمة فقط
+    const A = album();
+    if (!S.stkSeen) {
+      S.stkSeen = A.keys; save();
+      if (A.keys.length) stickerReveal(A, null);
+      return;
+    }
+    const seen = new Set(S.stkSeen), fresh = A.keys.filter((k) => !seen.has(k));
+    if (!fresh.length) return;
+    S.stkSeen = A.keys; save();
+    stickerReveal(A, fresh);
+  }
+  function stickerReveal(A, fresh) {
+    let body;
+    if (!fresh) {
+      body = '<h2>وصل ألبوم الملصقات! 🎉</h2><p class="sub">جمعت <b>' + A.have + '</b> ملصقاً من ألعابك السابقة. كل لعبة جديدة تعطيك ملصقاً.</p>' +
+        '<div class="stkrev">' + Object.keys(A.cnt).slice(0, 8).map((i, j) => stkHTML(+i, 0, 'fl').replace(' no', '').replace('<span class="stk', '<span style="animation-delay:' + (j * 0.12) + 's" class="stk')).join('') + '</div>';
+    } else {
+      const ids = fresh.slice(0, 6).map(stickerOf), firstTime = ids.filter((i) => A.cnt[i] === ids.filter((x) => x === i).length);
+      body = '<h2>' + (fresh.length > 1 ? 'حصلت على ' + fresh.length + ' ملصقات! 🎁' : 'حصلت على ملصق! 🎁') + '</h2>' +
+        '<div class="stkrev">' + ids.map((i, j) => '<span class="stkw" style="animation-delay:' + (j * 0.18) + 's">' + stkHTML(i, 0, 'fl').replace(' no', '') + (RARE[STK[i].r] ? '<small class="rr' + STK[i].r + '">' + RARE[STK[i].r] + '</small>' : '') + (firstTime.includes(i) ? '<small class="nw">جديد!</small>' : '') + '</span>').join('') + '</div>';
+    }
+    SND.win(); vib([30, 40, 30]);
+    sheet(body + '<p class="sub" style="text-align:center">في ألبومك ' + A.have + ' من ' + STK.length + ' ملصقاً</p><button class="link-btn primary" id="stOpen">افتح الألبوم</button><button class="link-btn" id="stOk">رائع!</button>', () => {
+      $('#stOk').onclick = closeSheet;
+      $('#stOpen').onclick = () => { closeSheet(); alPage = 0; show('points'); setTimeout(() => { const b = $('#albumBox'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); };
+    });
+  }
+
+  /* ================= 1.6: صوت الحروف (صوت الوالدين أو صوت الجهاز) ================= */
+  const KLET = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+  const KNAME = { 'ا': 'ألف', 'ب': 'باء', 'ت': 'تاء', 'ث': 'ثاء', 'ج': 'جيم', 'ح': 'حاء', 'خ': 'خاء', 'د': 'دال', 'ذ': 'ذال', 'ر': 'راء', 'ز': 'زاي', 'س': 'سين', 'ش': 'شين', 'ص': 'صاد', 'ض': 'ضاد', 'ط': 'طاء', 'ظ': 'ظاء', 'ع': 'عين', 'غ': 'غين', 'ف': 'فاء', 'ق': 'قاف', 'ك': 'كاف', 'ل': 'لام', 'م': 'ميم', 'ن': 'نون', 'ه': 'هاء', 'و': 'واو', 'ي': 'ياء' };
+  const showK = (ch) => (ch === 'ا' ? 'أ' : ch);
+  let arVoice = null;
+  function pickVoice() { try { const vs = speechSynthesis.getVoices() || []; arVoice = vs.find((v) => /^ar[-_]SA/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null; } catch (e) {} return arVoice; }
+  if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
+  const canSay = () => 'speechSynthesis' in window && !!(arVoice || pickVoice());
+  function say(t, rate) {
+    if (!t || !canSay()) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = arVoice.lang || 'ar-SA'; u.voice = arVoice; u.rate = rate || 0.85; speechSynthesis.speak(u); } catch (e) {}
+  }
+  let VM = (() => { try { return JSON.parse(localStorage.getItem('harf-voice') || '{}'); } catch (e) { return {}; } })();
+  const saveVM = () => { try { localStorage.setItem('harf-voice', JSON.stringify(VM)); } catch (e) { toast('مساحة الجهاز لا تكفي لحفظ التسجيل'); } };
+  const VA = new Audio(); VA.preload = 'auto';
+  function sayLetter(ch) {
+    const k = ch === 'أ' ? 'ا' : ch;
+    if (VM[k]) { try { speechSynthesis.cancel(); } catch (e) {} VA.src = VM[k]; VA.play().catch(() => say(KNAME[k] || k)); return; }
+    say(KNAME[k] || k);
+  }
+  const hasVoice = () => canSay() || KLET.split('').every((c) => VM[c]);
+  async function voiceSync() {
+    if (!S.grp || !ptok() || !navigator.onLine) return;
+    const r = await api('/group', { tok: ptok(), a: 'voices', rev: S.vrev || '' });
+    if (!r || r.error || r.same) return;
+    VM = r.v || {}; S.vrev = r.rev; save(); saveVM();
+    if (current === 'kids') renderKids();
+  }
+  function voiceSheet() {
+    let cur = KLET.split('').find((c) => !VM[c]) || 'ا', stream = null, rec = null, stopT = 0;
+    const mime = window.MediaRecorder ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) : null;
+    const draw = () => {
+      $('#vBig').textContent = showK(cur); $('#vNm').textContent = KNAME[cur];
+      $('#vPlay').disabled = !VM[cur]; $('#vDel').disabled = !VM[cur];
+      $('#vGrid').innerHTML = KLET.split('').map((c) => '<button type="button" data-l="' + c + '" class="' + (c === cur ? 'on ' : '') + (VM[c] ? 'has' : '') + '">' + showK(c) + '</button>').join('');
+      $('#vCnt').textContent = 'سُجّل ' + KLET.split('').filter((c) => VM[c]).length + ' من 28 حرفاً';
+      $$('#vGrid button').forEach((b) => (b.onclick = () => { if (rec) return; cur = b.dataset.l; draw(); if (VM[cur]) sayLetter(cur); }));
+    };
+    const stopRec = () => { clearTimeout(stopT); if (rec && rec.state === 'recording') rec.stop(); };
+    const startRec = async () => {
+      if (!mime && !window.MediaRecorder) { toast('التسجيل غير مدعوم في هذا المتصفح'); return; }
+      try { if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { toast('يجب السماح باستخدام الميكروفون'); return; }
+      const chunks = [];
+      try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined); } catch (e) { rec = new MediaRecorder(stream); }
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const btn = $('#vRec'); if (btn) { btn.classList.remove('on'); btn.innerHTML = '<i></i>تسجيل'; }
+        const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/mp4' }); rec = null;
+        if (blob.size < 600) { toast('التسجيل قصير جداً، أعد المحاولة'); return; }
+        const fr = new FileReader();
+        fr.onload = () => {
+          const d = String(fr.result || ''), l = cur;
+          if (d.length > 88000) { toast('التسجيل طويل، سجّل اسم الحرف فقط'); return; }
+          VM[l] = d; saveVM(); sayLetter(l);
+          if (S.grp && ptok()) api('/group', { tok: ptok(), a: 'voice', l, d }).then((r) => { if (r && r.ok) S.vrev = ''; save(); });
+          const nx = KLET.split('').find((c) => !VM[c]); if (nx) setTimeout(() => { cur = nx; if ($('#vGrid')) draw(); }, 900); else draw();
+          if ($('#vGrid')) draw();
+        };
+        fr.readAsDataURL(blob);
+      };
+      rec.start(); SND.tick();
+      const btn = $('#vRec'); btn.classList.add('on'); btn.innerHTML = '<i></i>إيقاف';
+      stopT = setTimeout(stopRec, 1800);
+    };
+    sheet('<h2>الحروف بصوتك 🎙️</h2><p class="sub">سجّل اسم كل حرف بصوتك («باء»، «تاء»…) ليسمعه أطفالك في ألعاب الصغار بدلاً من صوت الجهاز.' +
+      (S.grp ? ' يصل صوتك إلى كل أجهزة مجموعة «' + esc(S.grp.name) + '».' : ' انضم إلى «مجموعة اللعب» ليصل صوتك إلى أجهزة أطفالك.') + '</p>' +
+      '<div class="vcur"><span class="vbig" id="vBig"></span><span class="vnm" id="vNm"></span><div class="vbtns"><button type="button" class="vrec" id="vRec"><i></i>تسجيل</button><button type="button" id="vPlay">' + IC.play + 'استماع</button><button type="button" id="vDel">حذف</button></div></div>' +
+      '<div class="flabel" id="vCnt"></div><div class="vgrid" id="vGrid"></div><button class="link-btn primary" id="vOk">تم</button>', () => {
+      draw();
+      $('#vRec').onclick = () => (rec ? stopRec() : startRec());
+      $('#vPlay').onclick = () => sayLetter(cur);
+      $('#vDel').onclick = () => { delete VM[cur]; saveVM(); if (S.grp && ptok()) api('/group', { tok: ptok(), a: 'voicedel', l: cur }); draw(); };
+      $('#vOk').onclick = closeSheet;
+    }, () => { stopRec(); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; if (current === 'kids') renderKids(); });
+  }
+
+  /* ================= 1.6: ركن الصغار — ألعاب باللمس والصوت والرسم ================= */
+  const KIDS = { bubbles: 1, first: 1, build: 1, trace: 1 };
+  const KID_LV = { easy: { n: '٣–٤ سنوات' }, mid: { n: '٥–٦ سنوات' }, hard: { n: '٧ سنوات فأكثر' } };
+  const KID_TOTAL = { bubbles: 10, first: 10, build: 8, trace: 5 };
+  // صور وكلمات للصغار
+  const KW = [['🦁', 'أسد'], ['🐰', 'أرنب'], ['🦆', 'بطة'], ['🐄', 'بقرة'], ['🏠', 'بيت'], ['🚪', 'باب'], ['🎈', 'بالون'], ['🍊', 'برتقال'], ['🍉', 'بطيخ'], ['🥚', 'بيضة'], ['🍎', 'تفاحة'], ['🦊', 'ثعلب'], ['❄️', 'ثلج'], ['🐪', 'جمل'], ['🥕', 'جزر'], ['🧀', 'جبن'],
+    ['🐎', 'حصان'], ['🐳', 'حوت'], ['🥛', 'حليب'], ['🐑', 'خروف'], ['🍞', 'خبز'], ['🐻', 'دب'], ['🐔', 'دجاجة'], ['🚲', 'دراجة'], ['🌽', 'ذرة'], ['🦒', 'زرافة'], ['🌸', 'زهرة'], ['🐟', 'سمكة'], ['🚗', 'سيارة'], ['⌚', 'ساعة'], ['🐢', 'سلحفاة'],
+    ['☀️', 'شمس'], ['🌳', 'شجرة'], ['🕯️', 'شمعة'], ['🚀', 'صاروخ'], ['📦', 'صندوق'], ['🐸', 'ضفدع'], ['✈️', 'طائرة'], ['🍅', 'طماطم'], ['✉️', 'ظرف'], ['🍇', 'عنب'], ['🍯', 'عسل'], ['☁️', 'غيمة'], ['🐘', 'فيل'], ['🍓', 'فراولة'], ['🦋', 'فراشة'],
+    ['🐱', 'قطة'], ['🌙', 'قمر'], ['✏️', 'قلم'], ['🐒', 'قرد'], ['🐶', 'كلب'], ['⚽', 'كرة'], ['📕', 'كتاب'], ['🍰', 'كعكة'], ['🍋', 'ليمون'], ['🍌', 'موز'], ['🔑', 'مفتاح'], ['☂️', 'مظلة'], ['🐝', 'نحلة'], ['🐯', 'نمر'], ['⭐', 'نجمة'], ['🔥', 'نار'],
+    ['🎁', 'هدية'], ['📱', 'هاتف'], ['🌹', 'وردة'], ['👦', 'ولد'], ['✋', 'يد'], ['🎃', 'يقطين']];
+  const firstL = (w) => { const c = w.charAt(0); return /[أإآا]/.test(c) ? 'ا' : c; };
+  const SIMILAR = ['بتثني', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق'];
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function distract(ch, n, hard) {
+    const out = [];
+    if (hard) { const g = SIMILAR.find((x) => x.includes(ch)); if (g) { const sim = shuffle(g.split('').filter((c) => c !== ch)); if (sim[0]) out.push(sim[0]); } }
+    for (const c of shuffle(KLET.split(''))) { if (out.length >= n) break; if (c !== ch && !out.includes(c)) out.push(c); }
+    return out.slice(0, n);
+  }
+  let KG = null, kRaf = 0;
+
+  function renderKids() {
+    const el = $('#v-kids'); if (!el) return;
+    const D = drawings(), rec = KLET.split('').filter((c) => VM[c]).length;
+    const T = (k, title, sub, icon, cls) => '<button class="ktile ' + (cls || k) + '" data-k="' + k + '">' + icon + '<b>' + title + '</b><small>' + sub + '</small></button>';
+    el.innerHTML = '<header class="top"><button class="icb" id="kdBack" aria-label="رجوع">' + IC.back + '</button><div class="brand"><div class="bw"><h1 class="logo">ركن الصغار</h1></div><div class="ptitle">ألعاب باللمس والصوت والرسم</div></div><button class="hpet" id="kdPet" aria-label="شخصيتي"></button></header>' +
+      '<div class="kgrid">' +
+        T('bubbles', 'فقاعات الحروف', 'اسمع الحرف وافقع فقاعته', '<span class="ki2 kbb"><i>ب</i><i>س</i><i>م</i></span>') +
+        T('first', 'أول حرف', 'بأيّ حرف تبدأ الصورة؟', '<span class="ki2 kf"><em>🦁</em><i>أ</i></span>') +
+        T('build', 'ركّب الكلمة', 'رتّب الحروف تحت الصورة', '<span class="ki2 kc"><i>ق</i><i>ط</i><i>ة</i></span>') +
+        T('trace', 'ارسم الحرف', 'امشِ بإصبعك على الحرف', '<span class="ki2 kt"><i>ح</i><em>✏️</em></span>') +
+        T('draw', 'مرسمي', 'ارسم ولوّن بحرية، واحفظ رسماتك', '<span class="ki2 kd"><em>🎨</em><em>🖍️</em></span>', 'draw') +
+      '</div>' +
+      (D.length ? '<div class="sech"><span>رسماتي</span></div><div class="dgal">' + D.map((d, i) => '<button data-i="' + i + '"><img src="' + d.img + '" alt="رسمة ' + (i + 1) + '"></button>').join('') + '</div>' : '') +
+      '<div class="set-group"><h3>للوالدين</h3><div class="set">' +
+        '<button id="kdVoice"><span class="lbl" style="display:flex;align-items:center"><i class="sic" style="background:linear-gradient(135deg,#FF8FB1,#E0457B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><span>الحروف بصوتك<small style="display:block;color:var(--dim);font-size:12.5px">' +
+          (rec ? 'سُجّل ' + rec + ' من 28 حرفاً' : canSay() ? 'يُستخدم صوت الجهاز الآن، وصوتك أجمل لأطفالك' : 'لا يتوفر صوت عربي على هذا الجهاز، سجّل الحروف بصوتك') + '</small></span></span><span class="val">' + IC.chev + '</span></button>' +
+      '</div></div>';
+    $('#kdBack').onclick = () => show('home');
+    $('#kdPet').innerHTML = myAv('md') + '<span class="hst">' + myStars() + ' ' + STAR + '</span>';
+    $('#kdPet').onclick = petSheet;
+    $$('.ktile', el).forEach((b) => (b.onclick = () => { SND.pop(); b.dataset.k === 'draw' ? drawStart() : kidSetup(b.dataset.k); }));
+    $$('.dgal button', el).forEach((b) => (b.onclick = () => drawView(+b.dataset.i)));
+    $('#kdVoice').onclick = voiceSheet;
+  }
+  function kidSetup(k) {
+    const K = KIND[k], last = (S.soloLast && S.soloLast[k]) || {}, lv = last.lv || 'easy';
+    sheet('<div class="kh"><span class="ktile ' + k + ' kmini">' + $('.ktile.' + k + ' .ki2').outerHTML + '</span><span><h2>' + K.name + '</h2><small>' + K.short + '</small></span></div>' +
+      '<div class="flabel">عمر اللاعب</div><div class="lvl" id="kdLv">' + Object.keys(KID_LV).map((x) => '<button type="button" data-v="' + x + '" class="' + (x === lv ? 'on' : '') + '">' + KID_LV[x].n + '<small>' + K.lv[x] + '</small></button>').join('') + '</div>' +
+      (!hasVoice() && k !== 'trace' ? '<p class="sub" style="color:var(--accent)">لا يتوفر صوت عربي على هذا الجهاز. سجّل الحروف بصوتك من «للوالدين» في ركن الصغار.</p>' : '') +
+      '<button class="link-btn primary" id="kdGo">' + IC.play + 'ابدأ</button>', (root) => {
+      $$('#kdLv button', root).forEach((b) => (b.onclick = () => $$('#kdLv button', root).forEach((x) => x.classList.toggle('on', x === b))));
+      $('#kdGo').onclick = () => { const v = $('#kdLv .on').dataset.v; S.soloLast = Object.assign({}, S.soloLast, { [k]: { lv: v } }); save(); closeSheet(); kidStart(k, v); };
+    });
+  }
+  function kidStart(k, lv) {
+    cancelAnimationFrame(kRaf);
+    S.soloN = (S.soloN || 0) + 1; save();
+    KG = { kind: k, lv, total: KID_TOTAL[k], done: 0, miss: 0, pid: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: S.soloN, created: Date.now() };
+    SO = { kind: 'kid', phase: 'play', lv };
+    show('solo');
+    ({ bubbles: bubInit, first: firstInit, build: buildInit, trace: traceInit })[k]();
+  }
+  function kidTop(extra) {
+    return '<header class="gtop"><div class="gr"><button class="icb" id="kBack" aria-label="رجوع">' + IC.back + '</button><div class="gname"><b>' + KIND[KG.kind].name + '</b><small>' + KID_LV[KG.lv].n + '</small></div><span class="rchip" id="kProg"></span></div></header>' + (extra || '');
+  }
+  function kidProg() { const p = $('#kProg'), i = KG.kind === 'trace' ? KG.idx : KG.done; if (p) p.textContent = Math.min(i + 1, KG.total) + ' / ' + KG.total; }
+  function kidBind() { $('#kBack').onclick = kidQuit; kidProg(); }
+  function kidQuit() {
+    if (!KG || SO.phase === 'done') { cancelAnimationFrame(kRaf); KG = null; SO = null; show('kids'); return; }
+    confirmSheet('الخروج من اللعبة؟', 'لن تُحفظ اللعبة إذا خرجت قبل نهايتها.', 'خروج', () => { cancelAnimationFrame(kRaf); KG = null; SO = null; show('kids'); });
+  }
+  const praise = () => ['أحسنت!', 'رائع!', 'ممتاز!', 'شاطر!', 'برافو!'][Math.floor(Math.random() * 5)];
+  function kidGood(msg) {
+    SND.ok(); vib(30);
+    const b = document.createElement('div'); b.className = 'kpraise'; b.textContent = msg || praise();
+    document.body.appendChild(b); setTimeout(() => b.remove(), 1100);
+  }
+  function kidEnd() {
+    cancelAnimationFrame(kRaf);
+    SO.phase = 'done';
+    const stars = HD.kidStars(KG.kind, KG.done, KG.miss);
+    S.games.unshift({ solo: true, pid: KG.pid, n: KG.n, kind: KG.kind, name: KIND[KG.kind].name, status: 'done', lv: KG.lv, players: [{ name: S.name || 'أنت', color: myColor(), score: KG.done }], winners: [], done: KG.done, miss: KG.miss, rounds: KG.total, created: KG.created, finished: Date.now(), synced: false });
+    save(); clearTimeout(paperSyncT); paperSyncT = setTimeout(() => syncMe(), 2000);
+    const nm = S.name ? ' يا ' + esc(S.name) : '';
+    $('#v-solo').innerHTML = kidTop('<div class="kend">' + myAv('xl') + '<h2>أحسنت' + nm + '! 🎉</h2><p>' + (KG.kind === 'trace' ? 'رسمت ' + KG.done + ' حروف' : 'أكملت ' + KG.done + ' من ' + KG.total) + '</p>' +
+      '<div class="kstars">' + Array.from({ length: 5 }, (_, i) => '<span class="' + (i < stars ? 'on' : '') + '" style="animation-delay:' + (0.25 + i * 0.15) + 's">★</span>').join('') + '</div>' +
+      (stars ? '<small>حصلت على ' + earnedLine(stars) + ' في «نقاطي»، وملصقاً جديداً في ألبومك</small>' : '') +
+      '<button class="link-btn primary" id="kAgain">' + IC.play + 'العب مرة أخرى</button><button class="link-btn" id="kHub">ركن الصغار</button></div>');
+    $('#kBack').onclick = kidQuit; $('#kProg').textContent = '✓';
+    $('#kAgain').onclick = () => kidStart(KG.kind, KG.lv);
+    $('#kHub').onclick = () => { KG = null; SO = null; show('kids'); };
+    SND.win(); confetti(); setTimeout(() => say('أحسنت' + (S.name ? ' يا ' + S.name : '')), 400);
+    askSaveCode(5000);
+  }
+
+  /* ----- فقاعات الحروف ----- */
+  function bubInit() {
+    KG.order = shuffle(KLET.split('')).slice(0, KG.total); KG.nb = { easy: 3, mid: 4, hard: 5 }[KG.lv]; KG.bubs = [];
+    const showT = KG.lv !== 'hard' || !hasVoice();
+    $('#v-solo').innerHTML = kidTop('<div class="bbq"><button class="bspk" id="bSpk" aria-label="استمع">🔊</button><span class="btile' + (showT ? '' : ' hq') + '" id="bT"></span><span class="bq">أين حرف<br><b id="bName"></b>؟</span></div><div class="bbf" id="bbf"></div>');
+    kidBind();
+    $('#bSpk').onclick = () => sayLetter(KG.target);
+    const f = $('#bbf'), W = f.clientWidth, H = f.clientHeight, sz = { easy: 96, mid: 86, hard: 78 }[KG.lv];
+    KG.sz = sz; KG.H = H; KG.W = W;
+    const tints = ['#7FD3F7', '#FFB4D0', '#B9F18C', '#FFD36E', '#C9B6FF', '#8FF0D6'];
+    for (let i = 0; i < KG.nb; i++) {
+      const el = document.createElement('button'); el.className = 'bub'; el.style.width = el.style.height = sz + 'px'; el.style.setProperty('--t', tints[i % tints.length]);
+      f.appendChild(el);
+      const b = { el, lane: i, y: H * 0.18 + ((i * 2) % KG.nb) * (H * 0.75 / KG.nb) + Math.random() * 30, vy: { easy: 34, mid: 44, hard: 54 }[KG.lv] * (0.85 + Math.random() * 0.3), ph: Math.random() * 6, ch: '' };
+      KG.bubs.push(b);
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); bubTap(b); });
+    }
+    bubTarget();
+    KG.bubs.forEach((b) => bubLetter(b));
+    let lt = performance.now();
+    const loop = (t) => {
+      if (!KG || KG.kind !== 'bubbles' || current !== 'solo') return;
+      const dt = Math.min(0.05, (t - lt) / 1000); lt = t;
+      const lw = (KG.W - sz) / Math.max(1, KG.nb - 1);
+      for (const b of KG.bubs) {
+        if (b.pop) continue;
+        b.y -= b.vy * dt; b.ph += dt * 1.6;
+        if (b.y < -sz) { b.y = KG.H + Math.random() * 60; bubLetter(b); }
+        const x = (KG.nb > 1 ? b.lane * lw : (KG.W - sz) / 2) + Math.sin(b.ph) * 10;
+        b.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + b.y.toFixed(1) + 'px,0)';
+      }
+      kRaf = requestAnimationFrame(loop);
+    };
+    kRaf = requestAnimationFrame(loop);
+    setTimeout(() => sayLetter(KG.target), 500);
+  }
+  function bubTarget() {
+    KG.target = KG.order[KG.done];
+    $('#bT').textContent = showK(KG.target); $('#bName').textContent = KNAME[KG.target];
+    $('#bT').classList.remove('pulse'); void $('#bT').offsetWidth; $('#bT').classList.add('pulse');
+    kidProg();
+    // تأكد أن فقاعة الحرف المطلوب قريبة: إن لم توجد، تحمله أبعد فقاعة في الأسفل
+    if (KG.bubs.length && !KG.bubs.some((b) => b.ch === KG.target && !b.pop && b.y > -KG.sz * 0.4)) {
+      const low = KG.bubs.filter((b) => !b.pop).sort((a, b) => b.y - a.y)[0];
+      if (low) { if (low.y < KG.H * 0.55) low.y = KG.H + 10; low.ch = KG.target; low.el.textContent = showK(KG.target); }
+    }
+  }
+  function bubLetter(b) {
+    const others = KG.bubs.filter((x) => x !== b && !x.pop), needT = !others.some((x) => x.ch === KG.target);
+    let ch = KG.target;
+    if (!needT) { const used = others.map((x) => x.ch); const pool = KLET.split('').filter((c) => c !== KG.target && !used.includes(c)); ch = pool[Math.floor(Math.random() * pool.length)]; }
+    b.ch = ch; b.el.textContent = showK(ch);
+  }
+  function bubTap(b) {
+    if (!KG || b.pop || SO.phase === 'done') return;
+    if (b.ch === KG.target) {
+      b.pop = true; b.el.classList.add('pop'); kidGood(); sayLetter(b.ch);
+      KG.done++;
+      setTimeout(() => {
+        if (!KG || KG.kind !== 'bubbles') return;
+        b.el.classList.remove('pop'); b.pop = false; b.y = KG.H + 20;
+        if (KG.done >= KG.total) return kidEnd();
+        bubTarget(); bubLetter(b); setTimeout(() => KG && sayLetter(KG.target), 250);
+      }, 420);
+    } else {
+      KG.miss++; SND.no(); vib(60); shakeIt(b.el); sayLetter(b.ch);
+      setTimeout(() => KG && sayLetter(KG.target), 900);
+    }
+  }
+
+  /* ----- أول حرف ----- */
+  function firstInit() { KG.items = shuffle(KW).slice(0, KG.total); firstRound(); }
+  function firstRound() {
+    const [em, w] = KG.items[KG.done], f = firstL(w), n = { easy: 2, mid: 3, hard: 4 }[KG.lv];
+    const opts = shuffle([f].concat(distract(f, n - 1, KG.lv !== 'easy')));
+    $('#v-solo').innerHTML = kidTop('<div class="fl"><button class="flpic" id="fPic"><span class="fe">' + em + '</span><span class="fw" id="fW">' + (KG.lv === 'easy' ? '' : '؟') + '</span><span class="fsp">🔊</span></button><p class="fq">بأيّ حرف تبدأ؟</p>' +
+      '<div class="flopts n' + n + '">' + opts.map((c) => '<button data-c="' + c + '">' + showK(c) + '</button>').join('') + '</div></div>');
+    kidBind();
+    $('#fPic').onclick = () => say(w);
+    setTimeout(() => KG && say(w), 350);
+    let doneR = false;
+    $$('.flopts button').forEach((b) => (b.onclick = () => {
+      if (doneR) return;
+      const c = b.dataset.c;
+      if (c === f) {
+        doneR = true; b.classList.add('ok'); kidGood();
+        $('#fW').innerHTML = '<span class="f1">' + esc(w.charAt(0)) + '</span>' + esc(w.slice(1));
+        setTimeout(() => KG && say(w), 250);
+        KG.done++;
+        setTimeout(() => { if (!KG || KG.kind !== 'first') return; if (KG.done >= KG.total) kidEnd(); else firstRound(); }, 1500);
+      } else { KG.miss++; b.classList.add('no'); b.disabled = true; SND.no(); vib(60); shakeIt(b); sayLetter(c); }
+    }));
+  }
+
+  /* ----- ركّب الكلمة ----- */
+  function buildInit() {
+    const len = { easy: [2, 3], mid: [3, 4], hard: [4, 5] }[KG.lv];
+    const pool = KW.filter(([, w]) => { const n = Array.from(w).length; return n >= len[0] && n <= len[1]; });
+    KG.items = shuffle(pool).slice(0, KG.total); buildRound();
+  }
+  function buildRound() {
+    const [em, w] = KG.items[KG.done], L = Array.from(w), ext = { easy: 0, mid: 1, hard: 2 }[KG.lv];
+    KG.L = L; KG.slots = L.map(() => null);
+    KG.tiles = shuffle(L.concat(distract(L[0], ext, false).filter((c) => !L.includes(c)))).map((ch, i) => ({ ch, i, at: -1 }));
+    $('#v-solo').innerHTML = kidTop('<div class="bld"><button class="flpic sm" id="cPic"><span class="fe">' + em + '</span><span class="fsp">🔊</span></button>' +
+      '<div class="slots" id="cSl"></div><div class="ctiles" id="cTi"></div><p class="fq" id="cMsg">اضغط الحروف بالترتيب</p></div>');
+    kidBind();
+    $('#cPic').onclick = () => say(w);
+    setTimeout(() => KG && say(w), 350);
+    buildDraw();
+  }
+  function buildDraw() {
+    $('#cSl').innerHTML = KG.slots.map((t, i) => '<button class="slot' + (t ? ' f' : '') + '" data-i="' + i + '">' + (t ? showK(t.ch) : KG.lv === 'easy' ? '<span class="gh">' + showK(KG.L[i]) + '</span>' : '') + '</button>').join('');
+    $('#cTi').innerHTML = KG.tiles.map((t) => '<button class="ctile' + (t.at >= 0 ? ' used' : '') + '" data-i="' + t.i + '"' + (t.at >= 0 ? ' disabled' : '') + '>' + showK(t.ch) + '</button>').join('');
+    $$('#cSl .slot').forEach((b) => (b.onclick = () => { const i = +b.dataset.i, t = KG.slots[i]; if (!t || KG.lock) return; t.at = -1; KG.slots[i] = null; SND.pop(); buildDraw(); }));
+    $$('#cTi .ctile').forEach((b) => (b.onclick = () => {
+      if (KG.lock) return;
+      const t = KG.tiles.find((x) => x.i === +b.dataset.i), si = KG.slots.indexOf(null); if (!t || t.at >= 0 || si < 0) return;
+      t.at = si; KG.slots[si] = t; sayLetter(t.ch); SND.pop(); buildDraw();
+      if (!KG.slots.includes(null)) buildCheck();
+    }));
+  }
+  function buildCheck() {
+    const wrong = KG.slots.map((t, i) => (t.ch !== KG.L[i] ? i : -1)).filter((i) => i >= 0);
+    if (!wrong.length) {
+      KG.lock = true; $$('#cSl .slot').forEach((b) => b.classList.add('ok')); kidGood();
+      $('#cMsg').innerHTML = '<b class="cw">' + esc(KG.L.join('')) + '</b>';
+      setTimeout(() => KG && say(KG.L.join('')), 300);
+      KG.done++;
+      setTimeout(() => { KG.lock = false; if (!KG || KG.kind !== 'build') return; if (KG.done >= KG.total) kidEnd(); else buildRound(); }, 1700);
+    } else {
+      KG.miss++; KG.lock = true; SND.no(); vib(60);
+      wrong.forEach((i) => { const b = $('#cSl .slot[data-i="' + i + '"]'); if (b) { b.classList.add('no'); shakeIt(b); } });
+      setTimeout(() => { if (!KG) return; wrong.forEach((i) => { const t = KG.slots[i]; if (t) { t.at = -1; KG.slots[i] = null; } }); KG.lock = false; buildDraw(); }, 800);
+    }
+  }
+
+  /* ----- ارسم الحرف (التتبّع بالإصبع) ----- */
+  const TRACE_COLS = ['#F5841F', '#E0457B', '#7D57DC', '#2BB3A3', '#2F6FDB', '#23854D'];
+  function traceInit() {
+    const at = (S.traceAt || 0) % 28;
+    KG.letters = Array.from({ length: KG.total }, (_, i) => KLET.charAt((at + i) % 28));
+    S.traceAt = (at + KG.total) % 28; save();
+    KG.idx = 0; traceRound();
+  }
+  function traceRound() {
+    const ch = KG.letters[KG.idx];
+    $('#v-solo').innerHTML = kidTop('<div class="trw"><div class="trh"><button class="bspk" id="tSpk">🔊</button><span>ارسم حرف <b>' + KNAME[ch] + '</b></span></div><div class="trc" id="tBox"><canvas id="tG"></canvas><canvas id="tU"></canvas><div class="trok" id="tOk"></div></div>' +
+      '<div class="row2"><button class="link-btn" id="tClr">امسح</button><button class="link-btn" id="tSkip">التالي</button></div></div>');
+    kidBind();
+    $('#tSpk').onclick = () => sayLetter(ch);
+    setTimeout(() => KG && sayLetter(ch), 350);
+    const box = $('#tBox'), W = Math.round(Math.min($('.trw').clientWidth, 420, Math.max(240, window.innerHeight - box.getBoundingClientRect().top - 150))), dpr = Math.min(2, window.devicePixelRatio || 1);
+    box.style.height = W + 'px'; box.style.width = W + 'px';
+    const G = $('#tG'), U = $('#tU');
+    [G, U].forEach((c) => { c.width = W * dpr; c.height = W * dpr; c.style.width = c.style.height = W + 'px'; });
+    const g = G.getContext('2d'), u = U.getContext('2d'); g.scale(dpr, dpr); u.scale(dpr, dpr);
+    const T = KG.tr = { ch, W, dpr, u, ok: false, col: 0 };
+    const font = '800 ' + Math.round(W * 0.7) + 'px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif';
+    const paint = () => {
+      g.clearRect(0, 0, W, W); g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      const m = g.measureText(showK(ch)), asc = m.actualBoundingBoxAscent || W * 0.5, des = m.actualBoundingBoxDescent || 0, y = W / 2 + (asc - des) / 2;
+      T.y = y;
+      g.fillStyle = 'rgba(245,132,31,.13)'; g.fillText(showK(ch), W / 2, y);
+      g.setLineDash([2, 9]); g.lineCap = 'round'; g.lineWidth = Math.max(4, W * 0.016); g.strokeStyle = '#F5841F'; g.strokeText(showK(ch), W / 2, y); g.setLineDash([]);
+      // قناع الحرف للتحقق
+      const mc = document.createElement('canvas'); mc.width = mc.height = W; const mx = mc.getContext('2d');
+      mx.font = font; mx.textAlign = 'center'; mx.textBaseline = 'alphabetic'; mx.fillStyle = '#000'; mx.fillText(showK(ch), W / 2, y);
+      const core = mx.getImageData(0, 0, W, W).data;
+      mx.lineWidth = W * 0.13; mx.lineJoin = 'round'; mx.strokeStyle = '#000'; mx.strokeText(showK(ch), W / 2, y);
+      const near = mx.getImageData(0, 0, W, W).data;
+      const st = Math.max(4, Math.round(W / 70)); T.st = st; T.pts = []; T.near = new Uint8Array(Math.ceil(W / st) * Math.ceil(W / st));
+      for (let yy = 0, r = 0; yy < W; yy += st, r++) for (let xx = 0, c = 0; xx < W; xx += st, c++) {
+        const k = (yy * W + xx) * 4 + 3;
+        if (core[k] > 128) T.pts.push([xx, yy]);
+        if (near[k] > 40) T.near[r * Math.ceil(W / st) + c] = 1;
+      }
+    };
+    const fl = document.fonts && document.fonts.load ? document.fonts.load(font) : Promise.resolve();
+    fl.then(paint, paint);
+    let drawing = false, lx = 0, ly = 0;
+    const pos = (e) => { const r = U.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    U.addEventListener('pointerdown', (e) => { if (T.ok) return; e.preventDefault(); U.setPointerCapture(e.pointerId); drawing = true; [lx, ly] = pos(e); T.col = (T.col + 1) % TRACE_COLS.length; u.strokeStyle = TRACE_COLS[T.col]; u.lineWidth = W * 0.085; u.lineCap = 'round'; u.lineJoin = 'round'; u.beginPath(); u.moveTo(lx, ly); u.lineTo(lx + 0.1, ly + 0.1); u.stroke(); });
+    U.addEventListener('pointermove', (e) => { if (!drawing) return; const [x, y] = pos(e); u.beginPath(); u.moveTo(lx, ly); u.lineTo(x, y); u.stroke(); lx = x; ly = y; });
+    const up = () => { if (!drawing) return; drawing = false; traceCheck(); };
+    U.addEventListener('pointerup', up); U.addEventListener('pointercancel', up);
+    $('#tClr').onclick = () => { u.clearRect(0, 0, W, W); SND.pop(); };
+    $('#tSkip').onclick = () => { if (T.ok) return; KG.miss++; traceNext(false); };
+  }
+  function traceCheck() {
+    const T = KG && KG.tr; if (!T || !T.pts || T.ok) return;
+    const W = T.W, d = T.u.getImageData(0, 0, W * T.dpr, W * T.dpr).data, cw = Math.ceil(W / T.st);
+    const alpha = (x, y) => d[((Math.round(y * T.dpr) * W * T.dpr) + Math.round(x * T.dpr)) * 4 + 3];
+    let cov = 0; for (const [x, y] of T.pts) if (alpha(x, y) > 0) cov++;
+    let ink = 0, out = 0;
+    for (let yy = 0, r = 0; yy < W; yy += T.st, r++) for (let xx = 0, c = 0; xx < W; xx += T.st, c++) if (alpha(xx, yy) > 0) { ink++; if (!T.near[r * cw + c]) out++; }
+    const covR = T.pts.length ? cov / T.pts.length : 0, outR = ink ? out / ink : 1;
+    const need = { easy: [0.5, 0.5], mid: [0.6, 0.42], hard: [0.7, 0.34] }[KG.lv];
+    if (covR >= need[0] && outR <= need[1]) traceNext(true);
+    else if (outR > 0.6 && ink > 40) { toast('ارسم فوق الحرف المنقّط'); }
+  }
+  function traceNext(ok) {
+    const T = KG.tr; T.ok = true;
+    if (ok) { KG.done++; kidGood(); $('#tOk').innerHTML = '<span>⭐</span>'; $('#tOk').classList.add('on'); setTimeout(() => KG && sayLetter(T.ch), 300); }
+    setTimeout(() => {
+      if (!KG || KG.kind !== 'trace') return;
+      KG.idx++;
+      if (KG.idx >= KG.total) kidEnd(); else traceRound();
+    }, ok ? 1300 : 200);
+  }
+
+  /* ----- مرسمي (رسم حر) ----- */
+  const DR_COLS = ['#1E2430', '#E23D3D', '#F5841F', '#FFC93C', '#3BB273', '#2BB3A3', '#2F6FDB', '#7D57DC', '#E0457B', '#8B5A2B', '#9AA5B1', '#FFFFFF'];
+  const DR_STAMPS = ['⭐', '❤️', '🌸', '🦋', '🐱', '🐶', '🦁', '🐠', '🌈', '☀️', '🌙', '🚀', '🍓', '🍦', '🎈', '👑', 'أ', 'ب', 'ت', 'س', 'م', 'ي'];
+  const drawings = () => { try { return JSON.parse(localStorage.getItem('harf-draw') || '[]'); } catch (e) { return []; } };
+  let DR = null;
+  function drawStart() {
+    SO = { kind: 'kid', phase: 'play' }; KG = null;
+    show('solo');
+    const el = $('#v-solo');
+    el.innerHTML = '<header class="gtop"><div class="gr"><button class="icb" id="dBack" aria-label="رجوع">' + IC.back + '</button><div class="gname"><b>مرسمي</b><small>ارسم بحرية</small></div>' +
+      '<button class="icb" id="dUndo" aria-label="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>' +
+      '<button class="icb" id="dSave" aria-label="حفظ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button></div></header>' +
+      '<div class="dwrap" id="dWrap"><canvas id="dCv"></canvas></div>' +
+      '<div class="dbar"><div class="dcols" id="dCols">' + DR_COLS.map((c, i) => '<button data-c="' + i + '" style="background:' + c + '" class="' + (i === 2 ? 'on' : '') + '" aria-label="لون"></button>').join('') + '</div>' +
+      '<div class="dtools"><button data-s="6" aria-label="فرشاة رفيعة"><i style="width:6px;height:6px"></i></button><button data-s="14" class="on" aria-label="فرشاة متوسطة"><i style="width:12px;height:12px"></i></button><button data-s="28" aria-label="فرشاة عريضة"><i style="width:20px;height:20px"></i></button>' +
+      '<button id="dEr" aria-label="ممحاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4-4 11-11 7 7-8 8z"/><path d="M7 21h13M9.5 10.5l7 7"/></svg></button>' +
+      '<button id="dSt" aria-label="ملصقات"><span id="dStI">⭐</span></button><button id="dClr" aria-label="مسح الكل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div>';
+    const wrap = $('#dWrap'), cv = $('#dCv'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = wrap.clientWidth, top = wrap.getBoundingClientRect().top, H = Math.max(260, window.innerHeight - top - $('.dbar').offsetHeight - 26 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b')) || 0));
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.scale(dpr, dpr); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    DR = { c, cv, W, H, dpr, col: DR_COLS[2], size: 14, er: false, stamp: null, undo: [], dirty: false };
+    const snap = () => { try { DR.undo.push(c.getImageData(0, 0, cv.width, cv.height)); if (DR.undo.length > 8) DR.undo.shift(); } catch (e) {} };
+    const tool = (b) => { $$('.dtools button').forEach((x) => x.classList.remove('on')); if (b) b.classList.add('on'); };
+    $$('#dCols button').forEach((b) => (b.onclick = () => { DR.col = DR_COLS[+b.dataset.c]; DR.er = false; DR.stamp = null; $$('#dCols button').forEach((x) => x.classList.toggle('on', x === b)); if ($('.dtools .on') && ($('.dtools .on').id === 'dEr' || $('.dtools .on').id === 'dSt')) tool($('.dtools [data-s="' + DR.size + '"]')); }));
+    $$('.dtools [data-s]').forEach((b) => (b.onclick = () => { DR.size = +b.dataset.s; DR.er = false; DR.stamp = null; tool(b); }));
+    $('#dEr').onclick = (e) => { DR.er = true; DR.stamp = null; tool(e.currentTarget); };
+    $('#dSt').onclick = () => sheet('<h2>الملصقات</h2><p class="sub">اختر ملصقاً ثم المس اللوحة لتضعه.</p><div class="dstamps">' + DR_STAMPS.map((s) => '<button>' + s + '</button>').join('') + '</div>', () => {
+      $$('.dstamps button').forEach((b) => (b.onclick = () => { DR.stamp = b.textContent; DR.er = false; $('#dStI').textContent = DR.stamp; tool($('#dSt')); closeSheet(); }));
+    });
+    $('#dClr').onclick = () => { if (!DR.dirty) return; confirmSheet('مسح اللوحة؟', 'ستُمسح الرسمة كاملة.', 'مسح', () => { snap(); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); DR.dirty = false; }, true); };
+    $('#dUndo').onclick = () => { const s = DR.undo.pop(); if (s) { c.putImageData(s, 0, 0); SND.pop(); } };
+    $('#dSave').onclick = drawSave;
+    $('#dBack').onclick = () => {
+      const leave = () => { DR = null; SO = null; show('kids'); };
+      if (!DR.dirty) return leave();
+      confirmSheet('الخروج من مرسمي؟', 'احفظ رسمتك قبل الخروج حتى لا تضيع.', 'خروج دون حفظ', leave, true);
+    };
+    let down = false, lx = 0, ly = 0;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); cv.setPointerCapture(e.pointerId); snap(); DR.dirty = true;
+      const [x, y] = pos(e);
+      if (DR.stamp) { const fs = DR.size * 3 + 18; c.font = (/[ء-ي]/.test(DR.stamp) ? '800 ' : '') + fs + 'px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = DR.col; c.fillText(DR.stamp, x, y); SND.pop(); return; }
+      down = true; lx = x; ly = y;
+      c.strokeStyle = DR.er ? '#fff' : DR.col; c.lineWidth = DR.er ? DR.size * 2 : DR.size; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 0.1, y + 0.1); c.stroke();
+    });
+    cv.addEventListener('pointermove', (e) => { if (!down) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const ev of evs) { const [x, y] = pos(ev); c.beginPath(); c.moveTo(lx, ly); c.lineTo(x, y); c.stroke(); lx = x; ly = y; } });
+    const up = () => { down = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  }
+  async function drawSave() {
+    if (!DR) return;
+    const t = document.createElement('canvas'), tw = 480, th = Math.round(480 * DR.H / DR.W);
+    t.width = tw; t.height = th; t.getContext('2d').drawImage(DR.cv, 0, 0, tw, th);
+    const img = t.toDataURL('image/jpeg', 0.74);
+    const D = drawings(); D.unshift({ img, t: Date.now() });
+    let saved = false;
+    for (let n = Math.min(D.length, 10); n > 0 && !saved; n--) { try { localStorage.setItem('harf-draw', JSON.stringify(D.slice(0, n))); saved = true; } catch (e) {} }
+    DR.dirty = false; SND.win(); confetti();
+    toast(saved ? 'حُفظت في «رسماتي» 🎨' : 'تعذّر الحفظ، مساحة الجهاز ممتلئة');
+  }
+  function drawView(i) {
+    const D = drawings(), d = D[i]; if (!d) return;
+    sheet('<h2>رسمتي</h2><img class="dview" src="' + d.img + '" alt=""><small class="sub" style="display:block;text-align:center">' + fmtDate(d.t) + '</small><button class="link-btn primary" id="dvShare">' + IC.share + 'مشاركة</button><button class="link-btn danger" id="dvDel">حذف</button>', () => {
+      $('#dvShare').onclick = async () => {
+        try {
+          const blob = await (await fetch(d.img)).blob(), file = new File([blob], 'harf-drawing.jpg', { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: 'رسمتي في تطبيق حرف 🎨' }); return; }
+          const a = document.createElement('a'); a.href = d.img; a.download = 'harf-drawing.jpg'; document.body.appendChild(a); a.click(); a.remove();
+        } catch (e) { if (!e || e.name !== 'AbortError') toast('تعذّرت المشاركة'); }
+      };
+      $('#dvDel').onclick = () => confirmSheet('حذف الرسمة؟', 'ستُحذف من «رسماتي» على هذا الجهاز.', 'حذف', () => { D.splice(i, 1); try { localStorage.setItem('harf-draw', JSON.stringify(D)); } catch (e) {} renderKids(); }, true);
+    });
+  }
+  if (window.HARF_TEST) window.HARF_TEST.kg = () => KG;   // للاختبارات الآلية فقط
+
+  function kidHist(h, head) {
+    sheet(head + '<div class="wstat" style="grid-template-columns:repeat(3,1fr)"><span><b>' + (h.done || 0) + '</b><span>' + (h.kind === 'trace' ? 'حروف' : 'إجابات') + '</span></span><span><b>' + (h.miss || 0) + '</b><span>محاولات خاطئة</span></span><span><b style="font-size:15px">' + (KID_LV[h.lv] ? KID_LV[h.lv].n : '') + '</b><span>العمر</span></span></div>' +
+      '<button class="link-btn primary" id="hAgain">' + IC.play + 'العب مرة أخرى</button><button class="link-btn danger" id="hDel">حذفها من السجل</button>', () => {
+      $('#hAgain').onclick = () => { closeSheet(); kidStart(h.kind, h.lv || 'easy'); };
+      $('#hDel').onclick = () => confirmSheet('حذف اللعبة من سجلك؟', 'ستُحذف من سجلك ومن ملفك.', 'حذف', () => {
+        if (S.prof && S.prof.tok) api('/me', { a: 'paperdel', tok: S.prof.tok, pid: h.pid });
+        const i = S.games.indexOf(h); if (i >= 0) S.games.splice(i, 1); save(); renderHistory();
+      }, true);
+    });
+  }
+
   /* ================= السجل ================= */
   let histTab = 'mine';
   function histCard(h, src, i) {
@@ -1580,7 +2290,7 @@
     const win = h.winners && h.winners.length ? h.winners.join(' و ') : '';
     const half = !h.paper && !h.solo && h.status === 'done' && !h.rounds;
     return '<button class="hist" data-src="' + src + '" data-i="' + i + '"><span class="h1"><span class="num">' + (h.paper ? 'ورقة ' + (h.n || '') : h.solo ? 'فردي' : '#' + h.g) + '</span><span class="nm"><span class="kbadge">' + KIND[kindOf(h)].em + '</span>' + esc(h.name || '') + '</span>' +
-      (live ? '<span class="tag live">' + statusText(h.status) + '</span>' : h.paper ? '<span class="tag paper">على ورقة</span>' : h.solo ? '<span class="tag solo">' + (LV[h.lv] ? LV[h.lv].n : 'فردي') + '</span>' : h.kicked ? '<span class="tag half">خرجت منها</span>' : half ? '<span class="tag half">لم تكتمل</span>' : '') + '</span>' +
+      (live ? '<span class="tag live">' + statusText(h.status) + '</span>' : h.paper ? '<span class="tag paper">على ورقة</span>' : h.solo ? '<span class="tag solo">' + (KIDS[h.kind] ? 'الصغار' : LV[h.lv] ? LV[h.lv].n : 'فردي') + '</span>' : h.kicked ? '<span class="tag half">خرجت منها</span>' : half ? '<span class="tag half">لم تكتمل</span>' : '') + '</span>' +
       '<span class="h2"><span class="avs">' + ps.slice(0, 5).map((p) => av(p.name, p.color || 0, 'sm')).join('') + '</span><span>' + fmtDate(h.created) + '</span>' +
       (win ? '<span class="win">' + IC.crown + esc(win) + '</span>' : '') + '</span></button>';
   }
@@ -1616,12 +2326,13 @@
     const ps = (h.players || []).slice().sort((a, b) => b.score - a.score);
     let rank = 0, prev = null; const rows = ps.map((p, i) => { if (p.score !== prev) { rank = i + 1; prev = p.score; } return Object.assign({ rank }, p); });
     const head = '<div class="ab-hero"><h2>' + esc(h.name || '') + '</h2><div class="v">' + esc(KIND[kindOf(h)].name) + ' · ' + (h.paper ? 'ورقة ' + h.n : h.solo ? 'فردي' : '#' + h.g) + ' · ' + fmtDate(h.created) + ' ' + fmtTime(h.created) + '</div></div>';
-    if (h.solo && h.kind === 'snake') {
+    if (h.solo && KIDS[h.kind]) return kidHist(h, head);
+    if (h.solo && (h.kind === 'snake' || h.kind === 'rocket')) {
       const sc = ((h.players || [])[0] || {}).score || 0;
       sheet(head + '<div class="wstat" style="grid-template-columns:repeat(3,1fr)"><span><b>' + sc + '</b><span>نقطة</span></span><span><b>' + (h.wordsN || 0) + '</b><span>كلمات</span></span><span><b>' + (SN_LV[h.lv] ? SN_LV[h.lv].n : '') + '</b><span>المستوى</span></span></div>' +
         ((h.words || []).length ? '<div class="snws" style="margin-bottom:10px">' + h.words.map((w) => '<i>' + esc(w) + '</i>').join('') + '</div>' : '') +
         '<button class="link-btn primary" id="hAgain">' + IC.play + 'العب مرة أخرى</button><button class="link-btn danger" id="hDel">حذفها من السجل</button>', () => {
-        $('#hAgain').onclick = () => { closeSheet(); snakeStart(h.lv || 'easy'); };
+        $('#hAgain').onclick = () => { closeSheet(); snakeStart(h.lv || 'easy', h.kind); };
         $('#hDel').onclick = () => confirmSheet('حذف اللعبة من سجلك؟', 'ستُحذف من سجلك ومن ملفك.', 'حذف', () => {
           if (S.prof && S.prof.tok) api('/me', { a: 'paperdel', tok: S.prof.tok, pid: h.pid });
           const i = S.games.indexOf(h); if (i >= 0) S.games.splice(i, 1); save(); renderHistory();
@@ -1802,7 +2513,7 @@
   const ptok = () => (S.prof && S.prof.tok) || '';
   async function ensureProfile() {
     if (S.prof && S.prof.tok) return true;
-    const r = await api('/me', { a: 'new', name: S.name, color: S.color });
+    const r = await api('/me', { a: 'new', name: S.name, color: myColor() });
     if (r.error) return false;
     S.prof = { tok: r.tok, code: r.code, id: r.id, saved: false, handle: r.handle || '' };
     save();
@@ -1821,7 +2532,7 @@
       const pl = paper.map((x) => ({ pid: x.pid, data: JSON.stringify(paperData(x)) }));
       const W = S.wd && !S.wd.synced ? S.wd : null;
       if (W) pl.push({ pid: 'wstats', data: JSON.stringify(Object.assign({}, W, { synced: undefined })) });
-      const r = await api('/me', { a: 'sync', tok: ptok(), name: S.name, color: S.color, games: games.map((x) => ({ g: x.g, t: x.t })), paper: pl });
+      const r = await api('/me', { a: 'sync', tok: ptok(), name: S.name, color: myColor(), games: games.map((x) => ({ g: x.g, t: x.t })), paper: pl });
       if (r.error === 'auth') { S.prof = null; save(); syncAgain = true; return; }
       if (r.error) return;
       games.concat(paper).forEach((x) => { x.synced = true; });
@@ -1834,7 +2545,7 @@
   function applyMe(r) {
     if (!r || !r.profile) return;
     S.prof.code = r.profile.code; S.prof.id = r.profile.id; if (r.profile.handle) S.prof.handle = r.profile.handle;
-    if (!S.name && r.profile.name) { S.name = r.profile.name; S.color = r.profile.color || 0; }
+    if (!S.name && r.profile.name) { const pp = petOf(r.profile.color); S.name = r.profile.name; S.color = pp.c; if (pp.a) S.pet = { a: pp.a, h: pp.h }; }
     S.grp = r.group || null; S.live = r.live || [];
     S.sg = S.grp ? r.games.filter((x) => x.grp === S.grp.id) : [];
     for (const x of r.games) {
@@ -1955,7 +2666,7 @@
   }
   function backupData() {
     const d = new Date();
-    return { app: 'harf', v: VERSION, date: d.toISOString(), prof: S.prof ? { code: S.prof.code } : null, name: S.name, color: S.color, wd: S.wd ? Object.assign({}, S.wd, { synced: undefined }) : null, games: S.games.map((x) => { const y = Object.assign({}, x); delete y.synced; return y; }) };
+    return { app: 'harf', v: VERSION, date: d.toISOString(), prof: S.prof ? { code: S.prof.code } : null, name: S.name, color: S.color, pet: S.pet || null, wd: S.wd ? Object.assign({}, S.wd, { synced: undefined }) : null, games: S.games.map((x) => { const y = Object.assign({}, x); delete y.synced; return y; }) };
   }
   /* دمج نسخة (ملف أو درايف) مع اللي عندي: الألعاب الناقصة تنضاف، ورمز الملف يسترجع لو مختلف */
   async function mergeBackup(b, withProf) {
@@ -1967,7 +2678,7 @@
       x.synced = false; S.games.push(x); added++;
     }
     if (added) S.games.sort((a, c) => (c.created || 0) - (a.created || 0));
-    if (!S.name && b.name) { S.name = b.name; S.color = b.color || 0; }
+    if (!S.name && b.name) { const pp = petOf(b.color); S.name = b.name; S.color = pp.c; if (b.pet) S.pet = b.pet; else if (pp.a) S.pet = { a: pp.a, h: pp.h }; }
     if (b.wd) mergeWd(b.wd, false);
     save();
     if (withProf && b.prof && b.prof.code && (!S.prof || S.prof.code !== b.prof.code)) { const r = await restoreCode(b.prof.code); if (r.error && r.error !== 'nocode') toast(errText(r.error)); }
@@ -2007,8 +2718,12 @@
     const out = [];
     for (const h of S.games) {
       if (h.paper) continue;
-      if (h.solo && h.kind === 'snake') {
-        out.push({ type: 'snake', h, kind: 'snake', t: h.finished || h.created || 0, stars: HD.snakeStars(h.wordsN), score: ((h.players || [])[0] || {}).score || 0, words: h.wordsN || 0 });
+      if (h.solo && KIDS[h.kind]) {
+        out.push({ type: 'kid', h, kind: h.kind, t: h.finished || h.created || 0, stars: HD.kidStars(h.kind, h.done, h.miss), done: h.done || 0, miss: h.miss || 0 });
+        continue;
+      }
+      if (h.solo && (h.kind === 'snake' || h.kind === 'rocket')) {
+        out.push({ type: 'snake', h, kind: h.kind, t: h.finished || h.created || 0, stars: HD.snakeStars(h.wordsN), score: ((h.players || [])[0] || {}).score || 0, words: h.wordsN || 0 });
         continue;
       }
       if (h.solo) {
@@ -2038,6 +2753,8 @@
       '<div class="gl lvc"><div class="lvt"><span class="lvtile">' + showL(L.l) + '</span><small>المستوى ' + L.i + '</small></div>' +
         '<div class="lvm"><div class="st"><b class="ltr">' + total + '</b><span>نجمة ' + STAR + '</span></div>' + (week ? '<span class="wk">+' + week + ' آخر ٧ أيام</span>' : '') +
         '<div class="lvbar"><i style="width:' + pct + '%"></i></div><small>' + (L.next ? 'تبقّت ' + (L.to - total) + ' نجمة للوصول إلى مستوى «' + showL(L.next) + '»' : 'وصلت إلى المستوى الأخير «ي» 👑') + '</small></div></div>' +
+      '<button class="gl petc" id="ptPet">' + myAv('lg', total) + '<span class="w"><b>' + (S.pet && S.pet.a ? esc(PETS[S.pet.a].n) + ' · «' + PET_ST[petStage(total)].n + '»' : 'اختر شخصيتك') + '</b><small>' + (PET_ST[petStage(total) + 1] ? 'تبقّت ' + (PET_ST[petStage(total) + 1].at - total) + ' نجمة ليكبر ويصبح «' + PET_ST[petStage(total) + 1].n + '»' : 'وصلت شخصيتك إلى أعلى مرحلة 👑') + '</small></span><span class="lvbtn">تغيير</span></button>' +
+      albumHTML(album()) +
       '<div class="gl idc"><span class="k"><small>رمز اللاعب</small><span class="hid" id="ptHandle">' + (handle() || '…') + '</span></span>' +
         '<button class="icb2" id="ptCopy" aria-label="نسخ الرمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>' +
         '<button class="icb2" id="ptShare" aria-label="مشاركة الرمز">' + IC.share + '</button></div>' +
@@ -2046,6 +2763,8 @@
       '<button class="link-btn" id="ptRules">كيف أجمع النجوم؟</button>' +
       '<div class="sech"><span>ألعابي ونجومي</span>' + (E.length > 15 ? '<button id="peMore">' + (peAll ? 'أقل' : 'الكل (' + E.length + ')') + '</button>' : '') + '</div>' +
       (list.length ? list.map((e, i) => peRow(e, i)).join('') : '<div class="gl empty" style="margin-top:8px">لم تجمع نجوماً بعد. العب أي لعبة فردية أو جماعية لتظهر هنا.</div>');
+    $('#ptPet').onclick = petSheet;
+    bindAlbum(album());
     $('#ptCopy').onclick = () => copyHandle();
     $('#ptShare').onclick = () => shareHandle();
     $$('#bdSeg button').forEach((b) => (b.onclick = () => { bdScope = b.dataset.v; $$('#bdSeg button').forEach((x) => x.classList.toggle('on', x === b)); drawBoard(); }));
@@ -2059,7 +2778,9 @@
   function peRow(e, i) {
     const K = KIND[e.kind] || KIND.harf;
     let title, sub, tag;
-    if (e.type === 'snake') {
+    if (e.type === 'kid') {
+      title = K.name; sub = (e.kind === 'trace' ? 'رسم ' + e.done + ' حروف' : 'أكمل ' + e.done + ' · أخطاء ' + e.miss) + ' · ' + (KID_LV[e.h.lv] ? KID_LV[e.h.lv].n : '') + ' · ' + fmtDate(e.t); tag = '';
+    } else if (e.type === 'snake') {
       title = K.name; sub = e.score + ' نقطة · ' + e.words + ' كلمات · ' + (SN_LV[e.h.lv] ? SN_LV[e.h.lv].n : '') + ' · ' + fmtDate(e.t); tag = '';
     } else if (e.type === 'daily') {
       title = 'كلمة اليوم'; sub = (e.tries ? 'حللتها بـ' + plural(e.tries, 'محاولة واحدة', 'محاولتين', 'محاولات', 'محاولة') : 'لم تحلّها') + ' · ' + fmtDate(e.t); tag = '';
@@ -2140,7 +2861,9 @@
       '<div class="flabel">جماعي</div><ul class="rules"><li>الأول<b>10 ' + STAR + '</b></li><li>الثاني<b>6 ' + STAR + '</b></li><li>الثالث<b>4 ' + STAR + '</b></li><li>البقية، أو إذا لعبتها وحدك<b>2 ' + STAR + '</b></li></ul>' +
       '<div class="flabel">فردي ضد حرّوف</div><ul class="rules"><li>فزت على السهل / المتوسط / الصعب<b>3 / 5 / 8 ' + STAR + '</b></li><li>تعادل<b>2 ' + STAR + '</b></li><li>خسرت<b>1 ' + STAR + '</b></li></ul>' +
       '<div class="flabel">كلمة اليوم</div><ul class="rules"><li>حللتها بمحاولة واحدة<b>6 ' + STAR + '</b></li><li>وكل محاولة إضافية تُنقص نجمة</li></ul>' +
-      '<div class="flabel">ثعبان الحروف</div><ul class="rules"><li>كل كلمة تكملها<b>1 ' + STAR + '</b></li><li>الحد الأعلى في الجولة<b>10 ' + STAR + '</b></li></ul>' +
+      '<div class="flabel">ثعبان الحروف وصاروخ الحروف</div><ul class="rules"><li>كل كلمة تكملها<b>1 ' + STAR + '</b></li><li>الحد الأعلى في الجولة<b>10 ' + STAR + '</b></li></ul>' +
+      '<div class="flabel">ركن الصغار</div><ul class="rules"><li>جولة بلا أخطاء تقريباً<b>5 ' + STAR + '</b></li><li>وكلما زادت الأخطاء قلّت النجوم، وأقلها<b>2 ' + STAR + '</b></li><li>ارسم الحرف: كل حرف ترسمه<b>1 ' + STAR + '</b></li></ul>' +
+      '<p>وكل لعبة تنهيها تعطيك ملصقاً في «ألبوم الملصقات»، وشخصيتك تكبر وتفتح إكسسوارات جديدة كلما جمعت نجوماً.</p>' +
       '<p>كل ' + HD.STEP + ' نجمة مستوى جديد، والمستويات بالحروف من «أ» إلى «ي».</p><button class="link-btn primary" id="ruOk">تم</button>', () => { $('#ruOk').onclick = closeSheet; });
   }
   async function copyHandle() {
@@ -2333,7 +3056,7 @@
     const h = hist(l.id);
     if (h && h.t) { enterGame(h.g, h.t, h.me, null, true); return; }
     if (!S.name) { openJoin(l.code); return; }
-    const r = await api('/join', { code: l.code, player: { name: S.name, color: S.color }, ptok: ptok() });
+    const r = await api('/join', { code: l.code, player: { name: S.name, color: myColor() }, ptok: ptok() });
     if (r.error) { toast(errText(r.error)); return; }
     SND.pop(); G.linked = true;
     enterGame(r.g, r.t, r.me, r.state);
@@ -2418,7 +3141,8 @@
   function renderSettings() {
     $('#setName').value = S.name || '';
     $('#setColor').innerHTML = COLORS.map((c, i) => '<button type="button" data-c="' + i + '" style="background:' + c + '" class="' + (i === S.color ? 'on' : '') + '" aria-label="لون ' + (i + 1) + '"></button>').join('');
-    $$('#setColor button').forEach((b) => (b.onclick = () => { S.color = +b.dataset.c; save(); renderSettings(); if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: S.color }); }));
+    $$('#setColor button').forEach((b) => (b.onclick = () => { S.color = +b.dataset.c; save(); renderSettings(); if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: myColor() }); }));
+    if ($('#petVal')) $('#petVal').innerHTML = myAv('sm') + '<span>' + (S.pet && S.pet.a ? esc(PETS[S.pet.a].n) : 'اختر') + '</span>';
     $('#setSound').setAttribute('aria-checked', !!S.sound);
     $('#setVib').setAttribute('aria-checked', !!S.vib);
     $$('#setTheme button').forEach((b) => b.classList.toggle('on', b.dataset.v === (S.theme || 'auto')));
@@ -2431,9 +3155,10 @@
     renderDrive();
   }
   let nameT = 0;
+  $('#setPet').onclick = petSheet;
   $('#setName').addEventListener('input', (e) => {
     S.name = e.target.value.trim().slice(0, 20); save();
-    clearTimeout(nameT); nameT = setTimeout(() => { if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: S.color }); }, 900);
+    clearTimeout(nameT); nameT = setTimeout(() => { if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: myColor() }); }, 900);
   });
   $('#setCode').onclick = () => codeSheet();
   $('#setHandle').onclick = () => {
