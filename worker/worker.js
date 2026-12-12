@@ -190,6 +190,12 @@ export default {
           await env.DB.prepare('UPDATE profiles SET name = ?, color = ? WHERE id = ?').bind(me.name || prof.name, me.color, prof.id).run();
         }
         if (b.a === 'sync') await syncProfile(env, prof, b, now);
+        if (b.a === 'pinset') {   // 1.7: يضبطه صاحب الحساب من جهازه (الداخل على حسابه) فقط
+          const P = cleanPin(b.k, b.pin);
+          if (!P) return json({ error: 'pinfmt' }, 400);
+          const salt = rnd(12);
+          await env.DB.prepare('UPDATE profiles SET pin = ?, pinf = 0, pinu = 0 WHERE id = ?').bind(P.k + ':' + salt + ':' + (await sha256hex(salt + ':' + P.k + ':' + P.pin)), prof.id).run();
+        }
         if (b.a === 'paperdel') await env.DB.batch([
           env.DB.prepare('DELETE FROM ppaper WHERE prof = ? AND pid = ?').bind(prof.id, clip(b.pid, 40)),
           env.DB.prepare('DELETE FROM pstars WHERE prof = ? AND k = ?').bind(prof.id, 's:' + clip(b.pid, 40))
@@ -219,6 +225,33 @@ export default {
         return json(await meData(env, prof, now));
       }
 
+      /* 1.7: الدخول بيوزرك ورمزك السري (على جهاز جديد أو لاعب آخر على نفس الجهاز) — بلا دمج */
+      if (p === '/login' && req.method === 'POST') {
+        const b = await body(req);
+        if (!(await bump(env, 'lg:' + ip, 60, 3600e3, now))) return json({ error: 'wait' }, 429);
+        const h = String(b.handle || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const m = /^(?:HARF)?([A-Z]{2})(\d{4})$/.exec(h);
+        if (!m) return json({ error: 'handle' }, 400);
+        const prof = await env.DB.prepare('SELECT * FROM profiles WHERE handle = ?').bind('HARF-' + m[1] + '-' + m[2]).first();
+        if (!prof) return json({ error: 'nohandle' }, 404);
+        if (!prof.pin) return json({ error: 'nopin' }, 403);
+        const [k, salt, hh] = String(prof.pin).split(':');
+        if (!b.pin) return json({ ok: 1, k, name: prof.name, color: prof.color });   // الخطوة الأولى: نوع الرمز فقط
+        if ((prof.pinu || 0) > now) return json({ error: 'locked', wait: Math.ceil((prof.pinu - now) / 60e3) }, 429);
+        const P = cleanPin(k, b.pin);
+        if (!P || (await sha256hex(salt + ':' + k + ':' + P.pin)) !== hh) {
+          const f = (prof.pinf || 0) + 1;
+          if (f >= 5) {
+            await env.DB.prepare('UPDATE profiles SET pinf = 0, pinu = ? WHERE id = ?').bind(now + 15 * 60e3, prof.id).run();
+            return json({ error: 'locked', wait: 15 }, 429);
+          }
+          await env.DB.prepare('UPDATE profiles SET pinf = ? WHERE id = ?').bind(f, prof.id).run();
+          return json({ error: 'pin', left: 5 - f }, 403);
+        }
+        await env.DB.prepare('UPDATE profiles SET pinf = 0, pinu = 0, seen = ? WHERE id = ?').bind(now, prof.id).run();
+        return json(Object.assign({ ok: 1, tok: prof.tok }, await meData(env, prof, now)));
+      }
+
       /* استرجاع الملف برمزه (ويندمج فيه ملف هالجهاز) */
       if (p === '/restore' && req.method === 'POST') {
         const b = await body(req);
@@ -231,7 +264,7 @@ export default {
           return json({ error: isGroup ? 'isgroup' : 'nocode' }, 404);
         }
         const cur = await profByTok(env, b.tok);
-        if (cur && cur.id !== target.id) await mergeProfiles(env, cur, target);
+        if (cur && cur.id !== target.id && !b.nomerge) await mergeProfiles(env, cur, target);
         const fresh = await env.DB.prepare('SELECT * FROM profiles WHERE id = ?').bind(target.id).first();
         await tagGroupGames(env, fresh.grp);
         return json(Object.assign({ ok: 1, tok: target.tok }, await meData(env, fresh, now)));
@@ -800,6 +833,8 @@ function paperStars(DB, prof, pid, data, now) {
     }
   } else if (d && d.solo && (d.kind === 'snake' || d.kind === 'rocket')) {
     w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.snakeStars(d.wordsN), +d.finished || now));
+  } else if (d && d.solo && d.kind === 'badge' && HD.BADGES[d.b] && pid === 'b-' + d.b) {
+    w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, HD.BADGES[d.b], +d.finished || now));
   } else if (d && d.solo && HD.KIDK[d.kind]) {
     const n = HD.kidStars(d.kind, d.done, d.miss);
     if (n) w.push(DB.prepare('INSERT OR REPLACE INTO pstars (prof, k, stars, t) VALUES (?, ?, ?, ?)').bind(prof, 's:' + pid, n, +d.finished || now));
@@ -864,7 +899,8 @@ async function syncProfile(env, prof, b, now) {
     w.push(...paperStars(DB, prof.id, pid, data, now));
   }
   const me = cleanPlayer({ name: b.name, color: b.color });
-  w.push(DB.prepare('UPDATE profiles SET seen = ?, name = COALESCE(NULLIF(?, \'\'), name), color = ? WHERE id = ?').bind(now, me.name, me.color, prof.id));
+  // جهاز دخل للتو ولم يستلم اسمه بعد: لا يغيّر الاسم ولا اللون (الشخصية مضمّنة في اللون)
+  w.push(DB.prepare('UPDATE profiles SET seen = ?, name = COALESCE(NULLIF(?, \'\'), name), color = CASE WHEN ? = \'\' THEN color ELSE ? END WHERE id = ?').bind(now, me.name, me.name || '', me.color, prof.id));
   for (let i = 0; i < w.length; i += 90) await DB.batch(w.slice(i, i + 90));
   if (prof.grp) await tagGroupGames(env, prof.grp);
   // نجوم الألعاب اللي انربطت الحين وما انحسبت لهالملف
@@ -958,7 +994,7 @@ async function meData(env, prof, now) {
     }
   }
   return {
-    now, profile: { id: prof.id, code: prof.code, name: prof.name, color: prof.color, handle: await ensureHandle(env, prof) }, group, games,
+    now, profile: { id: prof.id, code: prof.code, name: prof.name, color: prof.color, handle: await ensureHandle(env, prof), pin: prof.pin ? String(prof.pin).split(':')[0] : '' }, group, games,
     paper: (paper.results || []).map((x) => ({ pid: x.pid, data: x.data })), live: await liveGames(env, prof, now)
   };
 }
@@ -1166,6 +1202,13 @@ function cleanPlayer(p) {
 
 let schemaReady = false;
 const VOICE_L = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+async function sha256hex(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+// الرمز السري: ٤ أرقام (n) أو ٤ صور من ١٢ (p) مثل 3,7,0,11
+function cleanPin(k, pin) {
+  k = k === 'p' ? 'p' : 'n'; pin = String(pin == null ? '' : pin);
+  if (k === 'n') return /^\d{4}$/.test(pin) ? { k, pin } : null;
+  return /^(?:1[01]|\d)(?:,(?:1[01]|\d)){3}$/.test(pin) ? { k, pin } : null;
+}
 async function ensureSchema(env) {
   if (schemaReady) return;
   const hadStars = !!(await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'pstars'").first());
@@ -1203,7 +1246,12 @@ async function ensureSchema(env) {
   if (!gc.includes('kind')) await env.DB.prepare("ALTER TABLE games ADD COLUMN kind TEXT DEFAULT 'harf'").run();
   if (!gc.includes('prompt')) await env.DB.prepare('ALTER TABLE games ADD COLUMN prompt TEXT').run();
   if (!gc.includes('rend')) await env.DB.prepare('ALTER TABLE games ADD COLUMN rend INTEGER').run();
-  if (!(await cols('profiles')).includes('handle')) await env.DB.prepare('ALTER TABLE profiles ADD COLUMN handle TEXT').run();
+  const pc = await cols('profiles');
+  if (!pc.includes('handle')) await env.DB.prepare('ALTER TABLE profiles ADD COLUMN handle TEXT').run();
+  // 1.7: الرمز السري (نوعه:ملح:بصمة) وعدد المحاولات الخاطئة ووقت فك القفل
+  if (!pc.includes('pin')) await env.DB.prepare('ALTER TABLE profiles ADD COLUMN pin TEXT').run();
+  if (!pc.includes('pinf')) await env.DB.prepare('ALTER TABLE profiles ADD COLUMN pinf INTEGER DEFAULT 0').run();
+  if (!pc.includes('pinu')) await env.DB.prepare('ALTER TABLE profiles ADD COLUMN pinu INTEGER DEFAULT 0').run();
   await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS profiles_handle ON profiles (handle)').run();
   // أول مرة: نحسب نجوم كل اللي انلعب قبل (الألعاب الجماعية اللي خلصت، واللعب لحالك وكلمة اليوم)
   if (!hadStars) {

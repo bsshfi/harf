@@ -469,6 +469,8 @@ var HARF_DATA = (function () {
   var LVL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', STEP = 50;
   /* ثعبان الحروف: نجمة لكل كلمة يكملها اللاعب، وبحد أقصى ١٠ نجوم للعبة الواحدة */
   function snakeStars(words) { return Math.max(0, Math.min(10, +words || 0)); }
+  /* 1.7: الأوسمة ونجومها الإضافية (وسام واحد من كل نوع لكل لاعب) */
+  var BADGES = { first: 2, g10: 5, g50: 15, multi5: 5, champ: 5, botHard: 10, word2: 5, snake5: 5, rocket5: 5, kids10: 5, trace28: 10, days7: 10, album12: 5, page: 15 };
   /* ركن الصغار: الرسم = حرف لكل نجمة (حتى ٥)، والبقية حسب الأخطاء في الجلسة */
   var KIDK = { bubbles: 1, first: 1, build: 1, trace: 1 };
   function kidStars(kind, done, miss) {
@@ -488,7 +490,7 @@ var HARF_DATA = (function () {
 
   return {
     CATS: CATS, norm: norm, known: known, words: words, combos: combos,
-    rankStars: rankStars, soloStars: soloStars, wordStars: wordStars, snakeStars: snakeStars, kidStars: kidStars, KIDK: KIDK, level: level, STEP: STEP, snakeWords: snakeWords,
+    rankStars: rankStars, soloStars: soloStars, wordStars: wordStars, snakeStars: snakeStars, kidStars: kidStars, KIDK: KIDK, BADGES: BADGES, level: level, STEP: STEP, snakeWords: snakeWords,
     EMOJI: EMOJI, match: match, lens: lens,
     KEYS: KEYS, wnorm: wnorm, w4: w4, wshow: wshow, wpat: wpat, dayNo: dayNo, daily: daily
   };

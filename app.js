@@ -36,6 +36,7 @@
     bubbles: { name: 'فقاعات الحروف', short: 'اسمع الحرف وافقع فقاعته', em: '🎈', modes: ['solo'], how: [], lv: { easy: '٣ فقاعات بطيئة، والحرف ظاهر', mid: '٤ فقاعات أسرع، والحرف ظاهر', hard: '٥ فقاعات، بالصوت فقط' } },
     first: { name: 'أول حرف', short: 'بأيّ حرف تبدأ الصورة؟', em: '🦁', modes: ['solo'], how: [], lv: { easy: 'الاختيار من حرفين', mid: 'الاختيار من ٣ حروف', hard: 'من ٤ حروف، بينها حروف متشابهة' } },
     build: { name: 'ركّب الكلمة', short: 'رتّب الحروف تحت الصورة', em: '🧩', modes: ['solo'], how: [], lv: { easy: 'كلمات قصيرة، والحروف ظاهرة خفيفة', mid: 'كلمات من ٣–٤ حروف وحرف زائد', hard: 'كلمات أطول وحرفان زائدان' } },
+    badge: { name: 'وسام', short: '', em: '🏅', modes: [], how: [] },
     trace: { name: 'ارسم الحرف', short: 'امشِ بإصبعك على الحرف المنقّط', em: '✏️', modes: ['solo'], how: [], lv: { easy: 'رسم مرن', mid: 'دقة متوسطة', hard: 'دقة أعلى' } },
     harf: { name: 'إنسان حيوان', short: 'الكلاسيكية: «ستوب!» والتصحيح بالتصويت', em: '📝', modes: ['multi', 'paper'],
       how: [['🎡', 'تختار العجلة الحرف، ويكتب كل لاعب في الفئات: اسم وحيوان ونبات وجماد وبلاد.'], ['✋', 'أول من يُكمل يضغط «ستوب!»، ويبقى للبقية ٥ ثوانٍ.'], ['✅', 'التصحيح بالتصويت: الإجابة الفريدة ١٠ والمكررة ٥، ويمكنكم لعبها على الورق دون إنترنت.']] }
@@ -132,7 +133,7 @@
     if (v === 'points') renderPoints();
     if (v === 'settings') renderSettings();
     if (v === 'kids') { renderKids(); voiceSync(); }
-    if (v === 'home' || v === 'points' || v === 'kids') setTimeout(() => { if (current === v) stickerCheck(); }, 450);
+    if (v === 'home' || v === 'points' || v === 'kids') setTimeout(() => { if (current === v) rewardCheck(); }, 450);
     window.scrollTo(0, 0);
     if (v !== 'game') schedulePoll();
   }
@@ -175,7 +176,7 @@
     renderGames();
     renderGroupBox();
     const hp = $('#homePet');
-    if (hp) { hp.innerHTML = myAv('md') + '<span class="hst">' + myStars() + ' ' + STAR + '</span>' + (S.pet && S.pet.a ? '' : '<span class="hnew">اختر شخصيتك</span>'); hp.onclick = petSheet; }
+    if (hp) { hp.innerHTML = myAv('md') + '<span class="hst">' + myStars() + ' ' + STAR + '</span>' + (S.pet && S.pet.a ? '' : '<span class="hnew">اختر شخصيتك</span>'); hp.onclick = () => petSheet(); }
     const kb = $('#kidsBox');
     if (kb) {
       kb.innerHTML = '<button class="kban" id="btnKids"><span class="kbi"><i class="b1">ب</i><i class="b2">🦁</i><i class="b3">✏️</i><i class="b4">🎨</i></span><span class="kbt"><b>ركن الصغار</b><small>فقاعات الحروف · أول حرف · ركّب الكلمة · الرسم</small></span><span class="new">جديد</span></button>';
@@ -1689,7 +1690,18 @@
       `<ellipse cx="45" cy="70" rx="2" ry="1.4" fill="${PK}"/><ellipse cx="55" cy="70" rx="2" ry="1.4" fill="${PK}"/><path d="M45 76Q50 79 55 76" fill="none" stroke="${PK}" stroke-width="1.8" stroke-linecap="round"/>` },
     { n: 'ديناصور', ey: 52, ex: 10, d: (s, b) => `<path d="M33 37 37.5 24 44 34.5zM43.5 33 50 18 56.5 33zM56 34.5 62.5 24 67 37z" fill="#F5C342"/><ellipse cx="50" cy="58" rx="27" ry="24" fill="#57B38C"/><ellipse cx="50" cy="68" rx="16" ry="10" fill="#7DCBA8"/>` +
       `<circle cx="29.5" cy="58" r="3" fill="#46A07B"/><circle cx="70" cy="60" r="2.5" fill="#46A07B"/><circle cx="66" cy="45" r="2" fill="#46A07B"/>` + pEyes(52, 10, s) + (b ? pBlush(61, 18) : '') +
-      `<circle cx="45" cy="65.5" r="1.5" fill="#2F7255"/><circle cx="55" cy="65.5" r="1.5" fill="#2F7255"/><path d="M42 71Q50 77 58 71" fill="none" stroke="#2F7255" stroke-width="2.2" stroke-linecap="round"/>` }
+      `<circle cx="45" cy="65.5" r="1.5" fill="#2F7255"/><circle cx="55" cy="65.5" r="1.5" fill="#2F7255"/><path d="M42 71Q50 77 58 71" fill="none" stroke="#2F7255" stroke-width="2.2" stroke-linecap="round"/>` },
+    { n: 'صقر', need: 50, ey: 52, ex: 9.5, d: (s, b) => `<path d="M44 28 47 17 50 26 53 16 56 28z" fill="#6E513A"/><path d="M24 54Q22 29 50 27Q78 29 76 54Q75 79 50 83Q25 79 24 54z" fill="#8B6A4E"/><path d="M30 57Q33 41 50 41Q67 41 70 57Q68 75 50 79Q32 75 30 57z" fill="#F4EBDD"/>` +
+      `<circle cx="40.5" cy="52" r="7" fill="#FFD34D"/><circle cx="59.5" cy="52" r="7" fill="#FFD34D"/>` + pEyes(52, 9.5, s) + `<path d="M38.5 58q-2 8 1 14M61.5 58q2 8-1 14" stroke="#5A4231" stroke-width="3" stroke-linecap="round" fill="none"/>` + (b ? pBlush(65, 16) : '') +
+      `<path d="M44 60h12q0 9-6 14q-1-5-6-8z" fill="#F5B83D"/><path d="M50.5 72.5q1.6-2.5 1.6-5.5" stroke="#C98A1A" stroke-width="1.6" fill="none" stroke-linecap="round"/>` },
+    { n: 'يونيكورن', need: 120, ey: 56, ex: 9.5, d: (s, b) => `<path d="M27 64Q19 36 41 26Q31 42 35 58z" fill="#FF9AC1"/><path d="M73 64Q81 36 59 26Q69 42 65 58z" fill="#A99CFF"/><path d="M31 41 29 24 42 33z" fill="#fff"/><path d="M69 41 71 24 58 33z" fill="#fff"/><path d="M33 37 32 28 38.5 33z" fill="#FFC3D8"/><path d="M67 37 68 28 61.5 33z" fill="#FFC3D8"/>` +
+      `<ellipse cx="50" cy="59" rx="25" ry="23" fill="#fff" stroke="#EDE4F7" stroke-width="1.2"/><path d="M46 35 50 8 54 35z" fill="#FFD34D"/><path d="M47.3 29h5.4M48.3 22.5h3.4M49.1 16h1.8" stroke="#E0A419" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="M38 37q5-9 12-4q6-6 13 2q-7 0-12 4q-6-4-13-2z" fill="#7FD3F7"/><path d="M41 36q4-4 9-2" stroke="#FFD34D" stroke-width="2.4" fill="none" stroke-linecap="round"/>` + pEyes(56, 9.5, s) +
+      `<path d="M37 51.5l-2.5-2.2M40.5 50.2l-1-2.8M63 51.5l2.5-2.2M59.5 50.2l1-2.8" stroke="${PK}" stroke-width="1.4" stroke-linecap="round"/>` + (b ? pBlush(65, 16) : '') +
+      `<ellipse cx="50" cy="70" rx="12" ry="8" fill="#FCE3EE"/><ellipse cx="46" cy="69" rx="1.6" ry="1.2" fill="#D9789E"/><ellipse cx="54" cy="69" rx="1.6" ry="1.2" fill="#D9789E"/><path d="M46 73.5Q50 76 54 73.5" fill="none" stroke="${PK}" stroke-width="1.8" stroke-linecap="round"/>` },
+    { n: 'تنين', need: 200, ey: 53, ex: 10, d: (s, b) => `<path d="M33 40 23 21 41 33z" fill="#FFD34D"/><path d="M67 40 77 21 59 33z" fill="#FFD34D"/><path d="M42 33 46 25 50 32 54 25 58 33z" fill="#F25D96"/><ellipse cx="50" cy="58" rx="27" ry="24" fill="#7D57DC"/>` +
+      `<circle cx="31" cy="60" r="2.6" fill="#6A45C9"/><circle cx="35" cy="66" r="2" fill="#6A45C9"/><circle cx="69" cy="60" r="2.6" fill="#6A45C9"/><circle cx="65" cy="66" r="2" fill="#6A45C9"/><ellipse cx="50" cy="69" rx="16" ry="10" fill="#B9A0F4"/>` +
+      pEyes(53, 10, s) + (b ? pBlush(62, 18) : '') + `<ellipse cx="45" cy="66" rx="1.8" ry="1.3" fill="#4A2C9C"/><ellipse cx="55" cy="66" rx="1.8" ry="1.3" fill="#4A2C9C"/><path d="M42 71.5Q50 77.5 58 71.5" fill="none" stroke="#4A2C9C" stroke-width="2.2" stroke-linecap="round"/><path d="M47 73.5l1.5 2.6 1.5-2.6M51 73.6l1.5 2.5 1.5-2.6" fill="#fff"/>` }
   ];
   // الإكسسوارات تُفتح بالنجوم
   const HATS = [null,
@@ -1719,20 +1731,21 @@
     if (!a) return av(S.name || 'أنت', S.color || 0, cls);
     return '<span class="av pet st' + st + ' ' + (cls || '') + '" style="background:' + (COLORS[(S.color || 0) % 12] || COLORS[0]) + '" aria-hidden="true"><span class="pf">' + petSVG(a, (S.pet && S.pet.h) || 0, st) + '</span></span>';
   }
-  function petSheet() {
+  function petSheet(onDone) {
     const total = myStars(), st = petStage(total), nx = PET_ST[st + 1];
     let a = (S.pet && S.pet.a) || 0, h = (S.pet && S.pet.h) || 0, c = (S.color || 0) % 12;
-    if (!a) a = 1 + Math.floor(Math.random() * (PETS.length - 1));
+    if (!a) a = 1 + Math.floor(Math.random() * 12);
+    if (PETS[a] && PETS[a].need > total) a = 1;
     if (HATS[h] && HATS[h].need > total) h = 0;
     const pct = nx ? Math.max(4, Math.round(100 * (total - PET_ST[st].at) / (nx.at - PET_ST[st].at))) : 100;
     const one = (aa, hh, cls) => '<span class="av pet ' + cls + ' st' + st + '" style="background:' + COLORS[c] + '"><span class="pf">' + petSVG(aa, hh, st) + '</span></span>';
     const draw = () => {
       $('#ptPrev').innerHTML = one(a, h, 'xl');
       $('#ptPN').textContent = PETS[a].n;
-      $('#ptA').innerHTML = PETS.map((P, i) => i ? '<button type="button" data-a="' + i + '" class="' + (i === a ? 'on' : '') + '">' + one(i, 0, 'md') + '<small>' + P.n + '</small></button>' : '').join('');
+      $('#ptA').innerHTML = PETS.map((P, i) => { if (!i) return ''; const lock = P.need > total; return '<button type="button" data-a="' + i + '" class="' + (i === a ? 'on' : '') + (lock ? ' lock' : '') + (P.need ? ' rare' : '') + '">' + one(i, 0, 'md') + '<small>' + P.n + '</small>' + (lock ? '<i class="lk">🔒 ' + P.need + ' ' + STAR + '</i>' : P.need ? '<i class="lk rr">نادر</i>' : '') + '</button>'; }).join('');
       $('#ptC').innerHTML = COLORS.map((col, i) => '<button type="button" data-c="' + i + '" style="background:' + col + '" class="' + (i === c ? 'on' : '') + '" aria-label="لون ' + (i + 1) + '"></button>').join('');
       $('#ptH').innerHTML = HATS.map((H, i) => { const lock = H && H.need > total; return '<button type="button" data-h="' + i + '" class="' + (i === h ? 'on' : '') + (lock ? ' lock' : '') + '"' + (lock ? ' aria-disabled="true"' : '') + '>' + one(a, i, 'md') + '<small>' + (i ? H.n : 'بدون') + '</small>' + (lock ? '<i class="lk">🔒 ' + H.need + ' ' + STAR + '</i>' : '') + '</button>'; }).join('');
-      $$('#ptA button').forEach((b) => (b.onclick = () => { a = +b.dataset.a; SND.pop(); draw(); }));
+      $$('#ptA button').forEach((b) => (b.onclick = () => { const i = +b.dataset.a; if (PETS[i].need > total) { toast('تحتاج ' + PETS[i].need + ' نجمة لفتح «' + PETS[i].n + '»'); shakeIt(b); return; } a = i; SND.pop(); draw(); }));
       $$('#ptC button').forEach((b) => (b.onclick = () => { c = +b.dataset.c; draw(); }));
       $$('#ptH button').forEach((b) => (b.onclick = () => { const i = +b.dataset.h; if (HATS[i] && HATS[i].need > total) { toast('تحتاج ' + HATS[i].need + ' نجمة لفتح «' + HATS[i].n + '»'); shakeIt(b); return; } h = i; SND.pop(); draw(); }));
     };
@@ -1740,13 +1753,15 @@
       '<div class="flabel">الشخصية</div><div class="petgrid" id="ptA"></div>' +
       '<div class="flabel">اللون</div><div class="colors big" id="ptC"></div>' +
       '<div class="flabel">الإكسسوار</div><div class="petgrid" id="ptH"></div>' +
-      '<button class="link-btn primary" id="ptSave">حفظ شخصيتي</button>', () => {
+      '<button class="link-btn primary" id="ptSave">حفظ شخصيتي</button><button class="txt-btn" id="ptWho" style="display:block;margin:10px auto 0">مين يلعب؟ تبديل اللاعب</button>', () => {
       draw();
+      $('#ptWho').onclick = whoSheet;
       $('#ptSave').onclick = () => {
-        S.pet = { a, h }; S.color = c; save(); closeSheet(); SND.ok();
+        S.pet = { a, h }; S.color = c; save(); accSync(); closeSheet(); SND.ok();
         if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: myColor() });
         toast('تم حفظ شخصيتك «' + PETS[a].n + '»');
         if (current === 'home') renderHome(); else if (current === 'points') renderPoints(); else if (current === 'settings') renderSettings(); else if (current === 'kids') renderKids();
+        if (onDone) onDone();
       };
     });
   }
@@ -1763,7 +1778,7 @@
   const RARE = ['', 'نادر', 'أسطوري'];
   function hash32(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function stickerOf(key) { let x = hash32('stk:' + key) % STK_T; for (let i = 0; i < STK.length; i++) { x -= STK_W[i]; if (x < 0) return i; } return 0; }
-  const entryKey = (e) => e.type === 'daily' ? 'd' + e.day : e.type === 'multi' ? 'g' + e.h.g : (e.h && e.h.pid) || '';
+  const entryKey = (e) => e.type === 'badge' ? '' : e.type === 'daily' ? 'd' + e.day : e.type === 'multi' ? 'g' + e.h.g : (e.h && e.h.pid) || '';
   function album() {
     const cnt = {}, keys = [];
     for (const e of myEntries()) { const k = entryKey(e); if (!k) continue; keys.push(k); const i = stickerOf(k); cnt[i] = (cnt[i] || 0) + 1; }
@@ -1926,7 +1941,7 @@
       '</div></div>';
     $('#kdBack').onclick = () => show('home');
     $('#kdPet').innerHTML = myAv('md') + '<span class="hst">' + myStars() + ' ' + STAR + '</span>';
-    $('#kdPet').onclick = petSheet;
+    $('#kdPet').onclick = () => petSheet();
     $$('.ktile', el).forEach((b) => (b.onclick = () => { SND.pop(); b.dataset.k === 'draw' ? drawStart() : kidSetup(b.dataset.k); }));
     $$('.dgal button', el).forEach((b) => (b.onclick = () => drawView(+b.dataset.i)));
     $('#kdVoice').onclick = voiceSheet;
@@ -2282,6 +2297,337 @@
     });
   }
 
+  /* ================= 1.7: الحساب — يوزر + رمز سري (أرقام أو صور)، ومين يلعب؟ على نفس الجهاز ================= */
+  const PIC = ['🦁', '🐼', '🐸', '🦊', '🍓', '🍉', '🍩', '🚀', '⭐', '🌙', '🌈', '⚽'];
+  async function pinHash(salt, k, pin) {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + k + ':' + pin));
+    return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  const pinLeft = (n) => 'الرمز غير صحيح · ' + (n > 2 ? 'بقيت ' + n + ' محاولات' : n === 2 ? 'بقيت محاولتان' : 'بقيت محاولة واحدة');
+  const ACC_K = 'harf-accts';
+  const accts = () => { try { return JSON.parse(localStorage.getItem(ACC_K) || '[]'); } catch (e) { return []; } };
+  const saveAccts = (a) => { try { localStorage.setItem(ACC_K, JSON.stringify(a)); } catch (e) {} };
+  function accSync() {
+    if (!S.prof || !S.prof.id) return;
+    const a = accts(); let x = a.find((y) => y.id === S.prof.id);
+    if (!x) { x = { id: S.prof.id }; a.push(x); }
+    Object.assign(x, { name: S.name || 'لاعب', color: myColor(), handle: S.prof.handle || '', pk: S.pinK || '', pl: S.pinL || null, st: myStars() });
+    saveAccts(a);
+  }
+  function stashCurrent() {
+    accSync();
+    if (S.prof && S.prof.id) try { localStorage.setItem('harf-acc-' + S.prof.id, JSON.stringify(S)); } catch (e) { toast('مساحة الجهاز لا تكفي'); return false; }
+    return true;
+  }
+  const devPrefs = () => ({ theme: S.theme, sound: S.sound, vib: S.vib });
+  // التبديل يمسح ربط Drive المؤقت حتى لا يختلط حساب لاعب بآخر على نفس الجهاز
+  function goAccount(st) { try { localStorage.setItem('harf', JSON.stringify(st)); localStorage.removeItem(GD.TK); localStorage.removeItem(GD.DIRTY); } catch (e) {} location.reload(); }
+  // لوحة إدخال الرمز: أرقام أو صور، ٤ خانات
+  function pinPad(o) {
+    // o: { title, sub, k, choose, avatar, onPin(pin,k,ui) , foot }
+    let k = o.k || 'n', val = [];
+    const dots = () => '<div class="pdots">' + [0, 1, 2, 3].map((i) => '<i class="' + (i < val.length ? 'on' : '') + '">' + (i < val.length ? (k === 'p' ? PIC[val[i]] : '●') : '') + '</i>').join('') + '</div>';
+    const pad = () => k === 'p'
+      ? '<div class="ppad pic">' + PIC.map((e, i) => '<button type="button" data-v="' + i + '">' + e + '</button>').join('') + '<span></span><button type="button" data-v="x" class="del" aria-label="حذف">⌫</button><span></span></div>'
+      : '<div class="ppad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => '<button type="button" data-v="' + d + '">' + d + '</button>').join('') + '<span></span><button type="button" data-v="0">0</button><button type="button" data-v="x" class="del" aria-label="حذف">⌫</button></div>';
+    const draw = () => {
+      $('#pdW').innerHTML = dots(); $('#pdP').innerHTML = pad();
+      if ($('#pdK')) $$('#pdK button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+      $$('#pdP button').forEach((b) => (b.onclick = () => {
+        if (busy) return;
+        const v = b.dataset.v;
+        if (v === 'x') val.pop(); else if (val.length < 4) { val.push(+v); SND.pop(); }
+        $('#pdE').textContent = ''; $('#pdW').innerHTML = dots();
+        if (val.length === 4) { busy = true; const pin = k === 'p' ? val.join(',') : val.join(''); setTimeout(() => o.onPin(pin, k, ui), 160); }
+      }));
+    };
+    let busy = false;
+    const ui = {
+      err(t) { busy = false; val = []; $('#pdE').textContent = t; $('#pdW').innerHTML = dots(); shakeIt($('#pdW')); SND.no(); vib(60); },
+      reset(title, sub) { busy = false; val = []; if (title) $('#pdT').textContent = title; if (sub != null) $('#pdS').textContent = sub; $('#pdW').innerHTML = dots(); $('#pdE').textContent = ''; },
+      lockKind() { const x = $('#pdK'); if (x) x.remove(); }
+    };
+    sheet((o.avatar ? '<div class="pdav">' + o.avatar + '</div>' : '') + '<h2 id="pdT" style="text-align:center">' + o.title + '</h2><p class="sub" id="pdS" style="text-align:center">' + (o.sub || '') + '</p>' +
+      (o.choose ? '<div class="seg wide" id="pdK"><button data-k="n">أرقام 🔢</button><button data-k="p">صور 🦁</button></div>' : '') +
+      '<div id="pdW"></div><div class="err" id="pdE" style="text-align:center"></div><div id="pdP"></div>' + (o.foot || ''), (root) => {
+      draw();
+      if (o.choose) $$('#pdK button').forEach((b) => (b.onclick = () => { k = b.dataset.k; val = []; draw(); }));
+      if (o.after) o.after(root, ui);
+    });
+    return ui;
+  }
+  // ضبط الرمز السري أو تغييره (من جهازي الداخل على حسابي)
+  function pinSetSheet(then) {
+    if (!S.prof || !S.prof.tok) { ensureProfile().then((ok) => ok ? pinSetSheet(then) : toast('تحتاج اتصالاً بالإنترنت')); return; }
+    let first = null, fk = 'n';
+    pinPad({
+      title: S.pinK ? 'رمز سري جديد' : 'اختر رمزك السري', sub: 'أرقام أو ٤ صور بالترتيب. تحتاجه فقط عند الدخول من جهاز جديد أو تبديل اللاعب.', choose: true, k: S.pinK || (KIDS && S.soloLast && Object.keys(S.soloLast).some((x) => KIDS[x]) ? 'p' : 'n'),
+      onPin: async (pin, k, ui) => {
+        if (!first) { first = pin; fk = k; ui.lockKind(); ui.reset('أعد إدخال الرمز للتأكيد', 'أدخل الرمز نفسه مرة أخرى'); return; }
+        if (pin !== first || k !== fk) { first = null; ui.err('الرمزان غير متطابقين، ابدأ من جديد'); ui.reset(S.pinK ? 'رمز سري جديد' : 'اختر رمزك السري', 'أرقام أو ٤ صور بالترتيب.'); return; }
+        const r = await api('/me', { a: 'pinset', tok: ptok(), k, pin });
+        if (!r || r.error) { first = null; ui.err(r && r.error === 'offline' ? 'لا يوجد اتصال، حاول لاحقاً' : 'تعذّر الحفظ، حاول مرة أخرى'); return; }
+        const s = Math.random().toString(36).slice(2, 10);
+        S.pinK = k; S.pinL = { k, s, h: await pinHash(s, k, pin) }; save(); accSync();
+        closeSheet(); SND.win(); toast('تم حفظ رمزك السري 🔒');
+        if (then) setTimeout(then, 350);
+        else if (!S.prof.saved) setTimeout(cardSheet, 450);
+        if (current === 'settings') renderSettings();
+      }
+    });
+  }
+  // دخول بيوزر + رمز
+  function loginSheet() {
+    sheet('<h2>الدخول بيوزرك</h2><p class="sub">اكتب يوزرك مثل HARF-AC-2641، ثم رمزك السري.</p>' +
+      '<input class="tin ltr" id="lgH" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="HARF-AB-1234" maxlength="14">' +
+      '<div class="err" id="lgE"></div><button class="link-btn primary" id="lgGo">متابعة</button><button class="txt-btn" id="lgForgot" style="display:block;margin:10px auto 0">نسيت يوزري أو رمزي</button>', () => {
+      const inp = $('#lgH'); setTimeout(() => inp.focus(), 250);
+      inp.addEventListener('input', () => { $('#lgE').textContent = ''; });
+      $('#lgForgot').onclick = forgotSheet;
+      $('#lgGo').onclick = async (e) => {
+        const h = inp.value.trim(); if (!/^(HARF-?)?[A-Za-z]{2}-?\d{4}$/i.test(h.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) { $('#lgE').textContent = 'اكتب اليوزر كاملاً، مثل HARF-AB-1234'; return; }
+        const hh = h.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'لحظة…';
+        const r = await api('/login', { handle: hh });
+        btn.disabled = false; btn.textContent = 'متابعة';
+        if (!r || r.error) { $('#lgE').textContent = r && r.error === 'nohandle' ? 'لا يوجد لاعب بهذا اليوزر' : r && r.error === 'nopin' ? 'لم يضبط صاحب هذا اليوزر رمزاً سرياً بعد. ادخل ببطاقة الاسترجاع أو رمز الملف.' : errText(r && r.error); return; }
+        const known = accts().find((a) => (a.handle || '').toUpperCase() === hh.toUpperCase().replace(/^(?:HARF-?)?([A-Z]{2})-?(\d{4})$/, 'HARF-$1-$2'));
+        if (known && S.prof && known.id === S.prof.id) { closeSheet(); toast('أنت داخل على هذا الحساب'); return; }
+        pinPad({
+          avatar: av(r.name || '؟', r.color || 0, 'xl'), title: 'أهلاً ' + esc(r.name || '') + '!', sub: r.k === 'p' ? 'اضغط صورك الأربع بالترتيب' : 'أدخل رمزك السري', k: r.k,
+          foot: '<button class="txt-btn" id="pdForgot" style="display:block;margin:12px auto 0">نسيت الرمز؟</button>',
+          after: () => { $('#pdForgot').onclick = forgotSheet; },
+          onPin: async (pin, k, ui) => {
+            const x = await api('/login', { handle: hh, pin });
+            if (!x || x.error) {
+              if (x && x.error === 'pin') return ui.err(pinLeft(x.left));
+              if (x && x.error === 'locked') return ui.err('محاولات كثيرة. حاول بعد ' + x.wait + ' دقيقة');
+              return ui.err(errText(x && x.error));
+            }
+            const s = Math.random().toString(36).slice(2, 10);
+            adoptLogin(x, { k, s, h: await pinHash(s, k, pin) });
+          }
+        });
+      };
+    });
+  }
+  // نسيت: ثلاث طرق لا يملكها إلا صاحب الحساب
+  function forgotSheet() {
+    sheet('<h2>استعادة حسابك</h2><p class="sub">لا أحد يستطيع تغيير رمزك غيرك، فاستعد حسابك بإحدى هذه الطرق ثم اختر رمزاً جديداً:</p>' +
+      '<div class="fgo"><button id="fgCard"><em>🎫</em><span><b>بطاقة الاسترجاع أو رمز الملف</b><small>امسح رمز QR الذي في البطاقة بكاميرا الجوال، أو اكتب رمز الملف (٨ أرقام)</small></span></button>' +
+      (GCID ? '<button id="fgDrive"><em><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#0F9D58" d="M8.2 3.5h7.6l6.2 10.7-3.8 6.6z"/><path fill="#FFC107" d="M8.2 3.5 2 14.2l3.8 6.6L12 10.1z"/><path fill="#4285F4" d="M5.8 20.8h12.4L22 14.2H9.6z"/></svg></em><span><b>Google Drive</b><small>إذا كان حسابك مربوطاً بـ Google Drive، اربطه هنا فتعود ألعابك</small></span></button>' : '') +
+      '<button id="fgDev"><em>📱</em><span><b>من جهازك القديم</b><small>إذا كنت ما زلت داخلاً على حسابك في جهاز آخر، غيّر رمزك من الإعدادات هناك</small></span></button></div>', () => {
+      $('#fgCard').onclick = () => codeLoginSheet();
+      if ($('#fgDrive')) $('#fgDrive').onclick = () => { closeSheet(); if (S.name || S.games.length) { toast('أضف لاعباً جديداً أولاً من «مين يلعب؟»'); return; } S.drive = { on: false, pending: true }; save(); gdAuth(false); };
+      $('#fgDev').onclick = closeSheet;
+    });
+  }
+  // الدخول برمز الملف (٨ أرقام) — بلا دمج مع اللاعب الحالي
+  function codeLoginSheet(code) {
+    sheet('<h2>الدخول برمز الملف</h2><p class="sub">الرمز المكوّن من ٨ أرقام في بطاقة الاسترجاع.</p><input class="tin codein" id="clC" inputmode="numeric" maxlength="9" placeholder="--------" value="' + esc(code || '') + '"><div class="err" id="clE"></div><button class="link-btn primary" id="clGo">دخول</button>', () => {
+      const inp = $('#clC'); setTimeout(() => inp.focus(), 250);
+      inp.addEventListener('input', () => { const v = inp.value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 8); if (inp.value !== v) inp.value = v; $('#clE').textContent = ''; });
+      $('#clGo').onclick = async (e) => {
+        const c = inp.value.replace(/\D/g, ''); if (c.length !== 8) { $('#clE').textContent = 'الرمز من ٨ أرقام'; return; }
+        if (S.prof && c === S.prof.code) { closeSheet(); toast('أنت داخل على هذا الحساب'); return; }
+        const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'لحظة…';
+        const r = await api('/restore', { code: c, nomerge: 1 });
+        btn.disabled = false; btn.textContent = 'دخول';
+        if (!r || r.error) { $('#clE').textContent = r && r.error === 'isgroup' ? 'هذا رمز مجموعة، أدخله من «مجموعة اللعب»' : r && r.error === 'nocode' ? 'لا يوجد ملف بهذا الرمز، تحقّق منه' : errText(r && r.error); return; }
+        adoptLogin(r, null, true);
+      };
+    });
+  }
+  // تبنّي حساب دخلنا عليه: إن كان الجهاز فارغاً يحلّ محلّه، وإلا يُضاف لاعباً آخر
+  function adoptLogin(r, pinL, viaCode) {
+    const id = r.profile.id, empty = !S.name && !S.games.length;
+    if (!empty && !stashCurrent()) return;
+    let st = null; try { st = JSON.parse(localStorage.getItem('harf-acc-' + id) || 'null'); } catch (e) {}
+    st = Object.assign(st || { games: [], stkSeen: null }, devPrefs(), { prof: { tok: r.tok, code: r.profile.code, id, handle: r.profile.handle || '', saved: true, asked: true }, pinK: r.profile.pin || '', welcomed: true, welcome: 0, askPin: viaCode ? 1 : 0 });
+    if (!st.name && r.profile.name) { const pp = petOf(r.profile.color); st.name = r.profile.name; st.color = pp.c; if (pp.a) st.pet = { a: pp.a, h: pp.h }; }
+    if (pinL) st.pinL = pinL;
+    try { localStorage.removeItem('harf-acc-' + id); } catch (e) {}
+    const a = accts().filter((x) => x.id !== id); a.push({ id, name: r.profile.name || 'لاعب', color: r.profile.color || 0, handle: r.profile.handle || '', pk: r.profile.pin || '', pl: pinL || null }); saveAccts(a);
+    goAccount(st);
+  }
+  // مين يلعب؟
+  function whoSheet() {
+    accSync();
+    const A = accts(), me = S.prof && S.prof.id;
+    sheet('<h2>مين يلعب؟</h2><p class="sub">كل لاعب له يوزره وشخصيته ونجومه. للتبديل يُطلب الرمز السري إن كان مضبوطاً.</p><div class="whol">' +
+      A.map((a) => '<div class="who' + (a.id === me ? ' cur' : '') + '"><button class="wsel" data-id="' + a.id + '">' + (a.id === me ? myAv('lg') : av(a.name, a.color, 'lg')) + '<b>' + esc(a.name) + '</b><small class="ltr">' + esc(a.handle || '') + '</small>' + (a.id === me ? '<span class="wnow">يلعب الآن</span>' : a.pk ? '<span class="wlk">🔒</span>' : '') + '</button>' +
+        (a.id !== me ? '<button class="wdel" data-id="' + a.id + '" aria-label="إزالة من هذا الجهاز">×</button>' : '') + '</div>').join('') +
+      '<button class="who add" id="whoAdd"><span class="av lg plus">+</span><b>إضافة لاعب</b><small>جديد أو بيوزره</small></button></div>', () => {
+      $$('.wsel').forEach((b) => (b.onclick = () => switchTo(+b.dataset.id)));
+      $$('.wdel').forEach((b) => (b.onclick = () => {
+        const a = accts().find((x) => x.id === +b.dataset.id); if (!a) return;
+        confirmSheet('إزالة «' + a.name + '» من هذا الجهاز؟', 'يبقى حسابه محفوظاً، ويعود إليه بيوزره ورمزه السري أو ببطاقة الاسترجاع.' + (a.pk ? '' : ' تنبيه: لم يضبط رمزاً سرياً، فاحفظ بطاقة استرجاعه أولاً.'), 'إزالة', () => {
+          saveAccts(accts().filter((x) => x.id !== a.id)); try { localStorage.removeItem('harf-acc-' + a.id); } catch (e) {} toast('أُزيل من هذا الجهاز');
+        }, true);
+      }));
+      $('#whoAdd').onclick = addPlayer;
+    });
+  }
+  async function switchTo(id) {
+    const a = accts().find((x) => x.id === id);
+    if (!a || (S.prof && S.prof.id === id)) { closeSheet(); return; }
+    const go = () => {
+      let st = null; try { st = localStorage.getItem('harf-acc-' + id); } catch (e) {}
+      if (!st) { toast('بيانات هذا اللاعب غير موجودة على الجهاز، ادخل بيوزره'); return; }
+      if (!stashCurrent()) return;
+      const o = Object.assign(JSON.parse(st), devPrefs());
+      try { localStorage.removeItem('harf-acc-' + id); } catch (e) {}
+      goAccount(o);
+    };
+    if (!a.pk) return go();
+    pinPad({
+      avatar: av(a.name, a.color, 'xl'), title: esc(a.name), sub: a.pk === 'p' ? 'اضغط صورك الأربع بالترتيب' : 'أدخل رمزك السري', k: a.pk,
+      onPin: async (pin, k, ui) => {
+        if (a.pl && a.pl.k === k && (await pinHash(a.pl.s, k, pin)) === a.pl.h) return go();
+        if (!navigator.onLine) return ui.err('الرمز غير صحيح');
+        const x = await api('/login', { handle: a.handle, pin });
+        if (!x || x.error) return ui.err(x && x.error === 'locked' ? 'محاولات كثيرة. حاول بعد ' + x.wait + ' دقيقة' : x && x.error === 'pin' ? pinLeft(x.left) : errText(x && x.error));
+        const s = Math.random().toString(36).slice(2, 10), pl = { k, s, h: await pinHash(s, k, pin) };
+        const L = accts(); const y = L.find((z) => z.id === id); if (y) { y.pl = pl; saveAccts(L); }
+        try { const o = JSON.parse(localStorage.getItem('harf-acc-' + id) || 'null'); if (o) { o.pinL = pl; o.pinK = k; localStorage.setItem('harf-acc-' + id, JSON.stringify(o)); } } catch (e) {}
+        go();
+      }
+    });
+  }
+  async function addPlayer() {
+    if (!S.prof || !S.prof.id) { if (!(await ensureProfile())) { toast('تحتاج اتصالاً بالإنترنت'); return; } }
+    if (!stashCurrent()) return;
+    goAccount(Object.assign(devPrefs(), { welcome: 1, welcomed: true, games: [] }));
+  }
+  // الترحيب: جهاز جديد أو لاعب جديد على الجهاز
+  function welcomeSheet() {
+    const A = accts().filter((a) => !S.prof || a.id !== S.prof.id), back = S.welcome && A.length ? A[A.length - 1] : null;
+    sheet('<div class="wlc"><div class="tiles"><span class="tile">ح</span><span class="tile">ر</span><span class="tile o">ف</span></div><h2>' + (S.welcome ? 'لاعب جديد على هذا الجهاز' : 'أهلاً بك في حرف!') + '</h2><p class="sub">العب، اجمع النجوم، وافتح شخصيات جديدة.</p></div>' +
+      '<button class="link-btn primary" id="wlNew">أنا لاعب جديد</button><button class="link-btn" id="wlHave">عندي يوزر</button>' +
+      '<button class="txt-btn" id="wlCode" style="display:block;margin:10px auto 0">عندي بطاقة استرجاع أو رمز ملف</button>' +
+      (back ? '<button class="txt-btn" id="wlBack" style="display:block;margin:6px auto 0">رجوع إلى ' + esc(back.name) + '</button>' : ''), () => {
+      S.welcomed = true; S.welcome = 0; save();
+      $('#wlNew').onclick = newPlayerSheet;
+      $('#wlHave').onclick = loginSheet;
+      $('#wlCode').onclick = () => codeLoginSheet();
+      if ($('#wlBack')) $('#wlBack').onclick = () => switchTo(back.id);
+    });
+  }
+  function newPlayerSheet() {
+    sheet('<h2>ما اسمك؟</h2><p class="sub">يظهر لمن يلعب معك.</p><input class="tin" id="npN" maxlength="20" placeholder="اسمك" value="' + esc(S.name || '') + '"><div class="err" id="npE"></div><button class="link-btn primary" id="npGo">التالي</button>', () => {
+      const inp = $('#npN'); setTimeout(() => inp.focus(), 250);
+      $('#npGo').onclick = async () => {
+        const v = inp.value.trim().slice(0, 20); if (!v) { $('#npE').textContent = 'اكتب اسمك'; return; }
+        S.name = v; save(); closeSheet();
+        await ensureProfile(); accSync();
+        setTimeout(() => petSheet(() => setTimeout(() => pinOffer(), 350)), 300);
+      };
+    });
+  }
+  function pinOffer() {
+    if (S.pinK) return;
+    sheet('<div class="wlc"><em style="font-size:54px;font-style:normal">🔒</em><h2>احمِ حسابك</h2><p class="sub">اختر رمزاً سرياً (أرقام أو صور) حتى لا يدخل حسابك أحد غيرك، وتستطيع العودة إليه بيوزرك لو حذفت التطبيق.</p></div><button class="link-btn primary" id="poGo">اختر رمزي السري</button><button class="link-btn" id="poLater">لاحقاً</button>', () => {
+      $('#poGo').onclick = () => pinSetSheet();
+      $('#poLater').onclick = closeSheet;
+    });
+  }
+  // بطاقة الاسترجاع: صورة فيها الشخصية واليوزر ورمز الملف ورمز QR
+  function cardSheet() {
+    if (!S.prof || !S.prof.code) { ensureProfile().then((ok) => ok && syncMe().then(() => S.prof.code && cardSheet())); return; }
+    const url = SITE + '#r=' + S.prof.code;
+    sheet('<h2>بطاقة الاسترجاع</h2><p class="sub">احفظها في الصور أو اطبعها. من يملكها يدخل حسابك، فلا تشاركها مع أحد.</p>' +
+      '<div class="rcard"><div class="rch">' + myAv('xl') + '<b>' + esc(S.name || '') + '</b><span class="ltr">' + esc(S.prof.handle || '') + '</span></div><div class="rcb"><div class="rcq">' + qrSVG(url) + '</div><div><small>رمز الملف</small><b class="ltr">' + fmtCode(S.prof.code) + '</b></div></div></div>' +
+      '<button class="link-btn primary" id="rcSave">' + IC.share + 'حفظ البطاقة في الصور</button><button class="link-btn" id="rcOk">تم</button>', () => {
+      $('#rcSave').onclick = async () => { await codeImage(); S.prof.saved = true; S.prof.asked = true; save(); accSync(); };
+      $('#rcOk').onclick = closeSheet;
+    });
+  }
+  // الدخول من رمز QR في البطاقة: harf.wamdarc.com/#r=12345678
+  function cardLogin(code) {
+    if (S.prof && S.prof.code === code) { toast('أنت داخل على هذا الحساب'); return; }
+    codeLoginSheet(code);
+  }
+
+  /* ================= 1.7: الأوسمة ================= */
+  const BADGE = [
+    { id: 'first', e: '👣', n: 'أول خطوة', d: 'أنهِ أول لعبة' },
+    { id: 'g10', e: '💪', n: 'مثابر', d: 'أنهِ ١٠ ألعاب' },
+    { id: 'g50', e: '🏅', n: 'محترف', d: 'أنهِ ٥٠ لعبة' },
+    { id: 'multi5', e: '👨‍👩‍👧', n: 'اجتماعي', d: 'العب ٥ ألعاب جماعية' },
+    { id: 'champ', e: '👑', n: 'البطل', d: 'المركز الأول في لعبة جماعية' },
+    { id: 'botHard', e: '🤖', n: 'قاهر حرّوف', d: 'اهزم حرّوف في المستوى الصعب' },
+    { id: 'word2', e: '🧠', n: 'عبقري', d: 'حلّ «كلمة اليوم» بمحاولتين أو أقل' },
+    { id: 'snake5', e: '🐍', n: 'ملك الثعبان', d: '٥ كلمات في جولة ثعبان واحدة' },
+    { id: 'rocket5', e: '🚀', n: 'رائد فضاء', d: '٥ كلمات في رحلة صاروخ واحدة' },
+    { id: 'kids10', e: '🧸', n: 'نجم الصغار', d: 'أنهِ ١٠ جولات في ركن الصغار' },
+    { id: 'trace28', e: '✍️', n: 'خطّاط', d: 'ارسم ٢٨ حرفاً في «ارسم الحرف»' },
+    { id: 'days7', e: '🔥', n: 'أسبوع حماس', d: 'العب في ٧ أيام مختلفة' },
+    { id: 'album12', e: '📒', n: 'جامع الملصقات', d: 'اجمع ١٢ ملصقاً مختلفاً' },
+    { id: 'page', e: '🌟', n: 'صفحة كاملة', d: 'أكمل صفحة كاملة في الألبوم' }
+  ];
+  const hasBadge = (id) => S.games.some((x) => x.kind === 'badge' && x.b === id);
+  function badgeTests() {
+    const E = myEntries().filter((e) => e.type !== 'badge'), G = E.filter((e) => e.type !== 'daily');
+    const days = new Set(E.map((e) => Math.floor((e.t + 3 * 3600e3) / 864e5)));
+    const A = album();
+    const pageFull = STK_PAGES.some((p, pi) => STK.every((x, i) => x.p !== pi || A.cnt[i]));
+    return {
+      first: G.length >= 1, g10: G.length >= 10, g50: G.length >= 50,
+      multi5: E.filter((e) => e.type === 'multi').length >= 5,
+      champ: E.some((e) => e.type === 'multi' && e.rank === 1 && e.n > 1 && e.top > 0),
+      botHard: E.some((e) => e.type === 'solo' && e.h.lv === 'hard' && e.res === 'win'),
+      word2: E.some((e) => e.type === 'daily' && e.tries > 0 && e.tries <= 2),
+      snake5: E.some((e) => e.type === 'snake' && e.kind === 'snake' && e.words >= 5),
+      rocket5: E.some((e) => e.type === 'snake' && e.kind === 'rocket' && e.words >= 5),
+      kids10: E.filter((e) => e.type === 'kid').length >= 10,
+      trace28: E.filter((e) => e.type === 'kid' && e.kind === 'trace').reduce((n, e) => n + e.done, 0) >= 28,
+      days7: days.size >= 7, album12: A.have >= 12, page: pageFull
+    };
+  }
+  function badgeCheck() {
+    const T = badgeTests(), out = [];
+    for (const B of BADGE) {
+      if (!T[B.id] || hasBadge(B.id)) continue;
+      S.games.unshift({ solo: true, kind: 'badge', b: B.id, pid: 'b-' + B.id, name: 'وسام «' + B.n + '»', status: 'done', created: Date.now(), finished: Date.now(), players: [], synced: false });
+      out.push(B);
+    }
+    if (out.length) { save(); clearTimeout(paperSyncT); paperSyncT = setTimeout(() => syncMe(), 1500); }
+    return out;
+  }
+  function badgesHTML() {
+    const n = BADGE.filter((B) => hasBadge(B.id)).length;
+    return '<div class="gl albc" id="badgeBox"><div class="brh"><h2>أوسمتي</h2><span class="alc"><b class="ltr">' + n + '</b> / ' + BADGE.length + '</span></div><div class="bdg">' +
+      BADGE.map((B) => { const on = hasBadge(B.id); return '<div class="bd' + (on ? ' on' : '') + '"><em>' + B.e + '</em><b>' + B.n + '</b><small>' + B.d + '</small><i>' + (on ? '✓ ' : '') + '+' + HD.BADGES[B.id] + ' ' + STAR + '</i></div>'; }).join('') + '</div></div>';
+  }
+
+  /* ================= 1.7: احتفال المكافآت (أوسمة جديدة + ما انفتح + كِبَر الشخصية) ================= */
+  function unlocksBetween(a, b) {
+    const out = [];
+    PETS.forEach((P, i) => { if (P && P.need && P.need > a && P.need <= b) out.push({ t: 'pet', i, n: P.n }); });
+    HATS.forEach((H, i) => { if (H && H.need && H.need > a && H.need <= b) out.push({ t: 'hat', i, n: H.n }); });
+    return out;
+  }
+  function rewardCheck() {
+    if ($('#sheetBg').classList.contains('on') || !$('#gate').hidden || window.HARF_NOSTK) return;
+    if (S.welcome || (!S.welcomed && !S.name && !S.games.length)) return;
+    const nb = badgeCheck(), total = myStars();
+    if (S.lastStars == null) { S.lastStars = total - nb.reduce((n, B) => n + HD.BADGES[B.id], 0); }
+    const from = S.lastStars, ups = unlocksBetween(from, total), st0 = petStage(from), st1 = petStage(total), lv0 = HD.level(from), lv1 = HD.level(total);
+    S.lastStars = total; save(); accSync();
+    if (!nb.length && !ups.length && st1 === st0 && lv1.i === lv0.i) return stickerCheck();
+    const a = (S.pet && S.pet.a) || 0, col = COLORS[(S.color || 0) % 12];
+    const item = (u) => '<div class="rwi">' + (u.t === 'pet' ? '<span class="av pet md" style="background:' + col + '"><span class="pf">' + petSVG(u.i, 0, st1) + '</span></span>' : a ? '<span class="av pet md" style="background:' + col + '"><span class="pf">' + petSVG(a, u.i, st1) + '</span></span>' : '<span class="av md">🎩</span>') + '<b>' + u.n + '</b><small>' + (u.t === 'pet' ? 'شخصية جديدة' : 'إكسسوار جديد') + '</small></div>';
+    SND.win(); confetti(); vib([30, 50, 30]);
+    sheet('<div class="rwh">' + myAv('xl', total) + '<h2>مبروك' + (S.name ? ' يا ' + esc(S.name) : '') + '! 🎉</h2>' +
+      (st1 > st0 ? '<p class="sub">شخصيتك كبرت وصارت «' + PET_ST[st1].n + '»</p>' : '') + (lv1.i > lv0.i ? '<p class="sub">وصلت إلى المستوى «' + lv1.l + '»</p>' : '') + '</div>' +
+      (nb.length ? '<div class="flabel">أوسمة جديدة</div><div class="rwl">' + nb.map((B) => '<div class="rwi bdn"><em>' + B.e + '</em><b>' + B.n + '</b><small>+' + HD.BADGES[B.id] + ' ' + STAR + '</small></div>').join('') + '</div>' : '') +
+      (ups.length ? '<div class="flabel">انفتح لك</div><div class="rwl">' + ups.map(item).join('') + '</div>' : '') +
+      (ups.length ? '<button class="link-btn primary" id="rwTry">جرّبها الآن</button>' : '') + '<button class="link-btn' + (ups.length ? '' : ' primary') + '" id="rwOk">رائع!</button>', () => {
+      $('#rwOk').onclick = closeSheet;
+      if ($('#rwTry')) $('#rwTry').onclick = () => { closeSheet(); setTimeout(() => petSheet(), 300); };
+    }, () => setTimeout(() => stickerCheck(), 350));
+  }
+
   /* ================= السجل ================= */
   let histTab = 'mine';
   function histCard(h, src, i) {
@@ -2309,7 +2655,7 @@
       $('#histList').innerHTML = html;
       $$('.hist').forEach((b) => (b.onclick = () => openHist(S.sg.slice().sort((a, b) => (b.created || 0) - (a.created || 0))[+b.dataset.i], true)));
     } else {
-      const list = S.games.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+      const list = S.games.filter((x) => x.kind !== 'badge').sort((a, b) => (b.created || 0) - (a.created || 0));
       html += list.length ? '<div class="hhead"><h2>ألعابك</h2><span>' + list.length + ' لعبة</span></div>' + list.map((h) => histCard(h, 'm', S.games.indexOf(h))).join('')
         : '<div class="gl empty"><div class="tiles"><span class="tile o">ح</span><span class="tile">ر</span><span class="tile">ف</span></div>لم تلعب بعد. كل لعبة تلعبها، فردية أو جماعية، تُحفظ هنا بنتيجتها.</div>';
       if (S.prof && S.prof.code) html += '<button class="txt-btn" id="hCode" style="display:block;margin:14px auto 0">ألعابك محفوظة في ملفك · رمز ملفي</button>';
@@ -2545,6 +2891,7 @@
   function applyMe(r) {
     if (!r || !r.profile) return;
     S.prof.code = r.profile.code; S.prof.id = r.profile.id; if (r.profile.handle) S.prof.handle = r.profile.handle;
+    if (r.profile.pin != null) { if (S.pinK && !r.profile.pin) S.pinL = null; S.pinK = r.profile.pin; }
     if (!S.name && r.profile.name) { const pp = petOf(r.profile.color); S.name = r.profile.name; S.color = pp.c; if (pp.a) S.pet = { a: pp.a, h: pp.h }; }
     S.grp = r.group || null; S.live = r.live || [];
     S.sg = S.grp ? r.games.filter((x) => x.grp === S.grp.id) : [];
@@ -2597,30 +2944,53 @@
     askT = setTimeout(tryAsk, delay || 1500);
   }
   /* صورة فيها الرمز تنحفظ في الصور */
+  /* بطاقة الاسترجاع كصورة: الشخصية والاسم واليوزر ورمز الملف ورمز QR */
+  function svgImg(svg, w) {
+    return new Promise((res) => {
+      if (!svg) return res(null);
+      let t = svg; if (!/xmlns=/.test(t)) t = t.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      t = t.replace('<svg', '<svg width="' + w + '" height="' + w + '"');
+      const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t);
+    });
+  }
   async function codeImage() {
     try {
       const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
       const x = c.getContext('2d');
+      try { await document.fonts.load('700 64px "IBM Plex Sans Arabic"'); } catch (e) {}
       const gr = x.createLinearGradient(0, 0, 400, 1350); gr.addColorStop(0, '#16A08F'); gr.addColorStop(0.5, '#0F7A71'); gr.addColorStop(1, '#0A5953');
       x.fillStyle = gr; x.fillRect(0, 0, 1080, 1350);
       x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 4;
-      [[90, 120, 120, -0.2], [880, 160, 90, 0.18], [140, 1080, 100, 0.25], [860, 1040, 130, -0.12], [520, 70, 60, 0.1]].forEach(([a, b, w, r]) => { x.save(); x.translate(a, b); x.rotate(r); x.beginPath(); x.roundRect(-w / 2, -w / 2, w, w, w * 0.26); x.stroke(); x.restore(); });
-      const tiles = [['ف', '#FFF4E2', '#C9590A', 380], ['ر', '#FFF4E2', '#C9590A', 540], ['ح', '#F5841F', '#ffffff', 700]];
-      tiles.forEach(([ch, bg, fg, cx]) => { x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.roundRect(cx - 70, 260, 140, 140, 36); x.fill(); x.fillStyle = bg; x.beginPath(); x.roundRect(cx - 70, 248, 140, 140, 36); x.fill();
-        x.fillStyle = fg; x.font = '800 96px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, cx, 330); });
-      x.fillStyle = '#fff'; x.textAlign = 'center'; x.direction = 'rtl';
-      x.font = '700 64px "IBM Plex Sans Arabic",sans-serif'; x.fillText('رمز ملفي في حرف', 540, 520);
-      x.fillStyle = '#FFF8EE'; x.beginPath(); x.roundRect(120, 600, 840, 230, 48); x.fill();
-      x.fillStyle = '#0B5F58'; x.direction = 'ltr'; x.font = '800 150px -apple-system,"SF Pro Rounded",system-ui,sans-serif'; x.fillText(fmtCode(S.prof.code), 540, 718);
-      x.direction = 'rtl'; x.fillStyle = 'rgba(255,255,255,.95)'; x.font = '500 40px "IBM Plex Sans Arabic",sans-serif';
-      x.fillText('يستعيد كل ألعابك ومجموعتك على أي جهاز', 540, 920); x.fillText('الإعدادات ← استرجاع ملفي', 540, 980);
-      x.fillStyle = '#F26B1D'; x.beginPath(); x.roundRect(390, 1170, 300, 76, 38); x.fill();
-      x.fillStyle = '#fff'; x.direction = 'ltr'; x.font = '700 38px "IBM Plex Sans Arabic",sans-serif'; x.fillText('WAMD ARC', 540, 1210);
-      x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '400 30px Montserrat,system-ui,sans-serif'; x.fillText('harf.wamdarc.com', 540, 1290);
+      [[90, 120, 120, -0.2], [920, 170, 90, 0.18], [120, 1120, 100, 0.25], [930, 1080, 130, -0.12]].forEach(([a, b, w, r]) => { x.save(); x.translate(a, b); x.rotate(r); x.beginPath(); x.roundRect(-w / 2, -w / 2, w, w, w * 0.26); x.stroke(); x.restore(); });
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillStyle = 'rgba(255,255,255,.92)';
+      x.font = '700 46px "IBM Plex Sans Arabic",sans-serif'; x.fillText('بطاقة الاسترجاع · حرف', 540, 100);
+      // الشخصية
+      const col = COLORS[(S.color || 0) % 12] || COLORS[0], a = (S.pet && S.pet.a) || 0;
+      x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.arc(540, 312, 136, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(540, 300, 140, 0, 7); x.fill();
+      x.fillStyle = col; x.beginPath(); x.arc(540, 300, 128, 0, 7); x.fill();
+      if (a) { const im = await svgImg(petSVG(a, (S.pet && S.pet.h) || 0, petStage(myStars())), 256); if (im) { x.save(); x.beginPath(); x.arc(540, 300, 128, 0, 7); x.clip(); x.drawImage(im, 412, 172, 256, 256); x.restore(); } }
+      else { x.fillStyle = ink(S.color || 0); x.font = '800 130px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif'; x.fillText(Array.from(S.name || '؟')[0], 540, 316); }
+      x.fillStyle = '#fff'; x.font = '700 70px "IBM Plex Sans Arabic",sans-serif'; x.fillText(S.name || '', 540, 510);
+      if (S.prof.handle) { x.font = '700 40px -apple-system,"SF Pro Rounded",system-ui,sans-serif'; x.direction = 'ltr'; const w = x.measureText(S.prof.handle).width + 70; x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.roundRect(540 - w / 2, 560, w, 66, 33); x.fill(); x.fillStyle = '#fff'; x.fillText(S.prof.handle, 540, 595); x.direction = 'rtl'; }
+      // اللوحة: رمز QR ورمز الملف
+      x.fillStyle = '#FFF8EE'; x.beginPath(); x.roundRect(110, 670, 860, 380, 48); x.fill();
+      const q = await svgImg(qrSVG(SITE + '#r=' + S.prof.code), 300);
+      if (q) x.drawImage(q, 620, 710, 300, 300);
+      x.fillStyle = '#0B5F58'; x.font = '600 38px "IBM Plex Sans Arabic",sans-serif'; x.fillText('رمز الملف', 360, 800);
+      x.direction = 'ltr'; x.font = '800 80px -apple-system,"SF Pro Rounded",system-ui,sans-serif'; x.fillText(fmtCode(S.prof.code), 355, 888); x.direction = 'rtl';
+      x.fillStyle = 'rgba(11,95,88,.75)'; x.font = '500 30px "IBM Plex Sans Arabic",sans-serif'; x.fillText('امسح الرمز بكاميرا الجوال', 360, 975);
+      x.fillStyle = 'rgba(255,255,255,.95)'; x.font = '500 38px "IBM Plex Sans Arabic",sans-serif';
+      x.fillText('تعيد حسابك وكل ألعابك ونجومك على أي جهاز', 540, 1110); x.fillText('احتفظ بها ولا تشاركها مع أحد', 540, 1165);
+      x.fillStyle = '#F26B1D'; x.beginPath(); x.roundRect(390, 1215, 300, 70, 35); x.fill();
+      x.fillStyle = '#fff'; x.direction = 'ltr'; x.font = '700 36px "IBM Plex Sans Arabic",sans-serif'; x.fillText('WAMD ARC', 540, 1251);
+      x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '400 28px Montserrat,system-ui,sans-serif'; x.fillText('harf.wamdarc.com', 540, 1315);
       const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
-      const file = new File([blob], 'harf-code-' + S.prof.code + '.png', { type: 'image/png' });
+      const file = new File([blob], 'harf-card-' + (S.prof.handle || S.prof.code) + '.png', { type: 'image/png' });
+      if (window.HARF_TEST) window.HARF_TEST.card = c.toDataURL('image/png');
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = file.name; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(l.href); l.remove(); }, 1500);
     } catch (e) { toast('تعذّر إنشاء الصورة، انسخ الرمز'); }
   }
   function restoreSheet(code, browser) {
@@ -2718,6 +3088,7 @@
     const out = [];
     for (const h of S.games) {
       if (h.paper) continue;
+      if (h.solo && h.kind === 'badge') { if (HD.BADGES[h.b]) out.push({ type: 'badge', h, kind: 'badge', b: h.b, t: h.finished || h.created || 0, stars: HD.BADGES[h.b] }); continue; }
       if (h.solo && KIDS[h.kind]) {
         out.push({ type: 'kid', h, kind: h.kind, t: h.finished || h.created || 0, stars: HD.kidStars(h.kind, h.done, h.miss), done: h.done || 0, miss: h.miss || 0 });
         continue;
@@ -2753,8 +3124,9 @@
       '<div class="gl lvc"><div class="lvt"><span class="lvtile">' + showL(L.l) + '</span><small>المستوى ' + L.i + '</small></div>' +
         '<div class="lvm"><div class="st"><b class="ltr">' + total + '</b><span>نجمة ' + STAR + '</span></div>' + (week ? '<span class="wk">+' + week + ' آخر ٧ أيام</span>' : '') +
         '<div class="lvbar"><i style="width:' + pct + '%"></i></div><small>' + (L.next ? 'تبقّت ' + (L.to - total) + ' نجمة للوصول إلى مستوى «' + showL(L.next) + '»' : 'وصلت إلى المستوى الأخير «ي» 👑') + '</small></div></div>' +
+      (S.pinK ? '' : '<button class="pinban" id="ptPin"><em style="font-style:normal;font-size:22px">🔒</em><b>احمِ حسابك برمز سري، وارجع له بيوزرك من أي جهاز</b><span class="lvbtn">اضبطه</span></button>') +
       '<button class="gl petc" id="ptPet">' + myAv('lg', total) + '<span class="w"><b>' + (S.pet && S.pet.a ? esc(PETS[S.pet.a].n) + ' · «' + PET_ST[petStage(total)].n + '»' : 'اختر شخصيتك') + '</b><small>' + (PET_ST[petStage(total) + 1] ? 'تبقّت ' + (PET_ST[petStage(total) + 1].at - total) + ' نجمة ليكبر ويصبح «' + PET_ST[petStage(total) + 1].n + '»' : 'وصلت شخصيتك إلى أعلى مرحلة 👑') + '</small></span><span class="lvbtn">تغيير</span></button>' +
-      albumHTML(album()) +
+      albumHTML(album()) + badgesHTML() +
       '<div class="gl idc"><span class="k"><small>رمز اللاعب</small><span class="hid" id="ptHandle">' + (handle() || '…') + '</span></span>' +
         '<button class="icb2" id="ptCopy" aria-label="نسخ الرمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>' +
         '<button class="icb2" id="ptShare" aria-label="مشاركة الرمز">' + IC.share + '</button></div>' +
@@ -2763,7 +3135,8 @@
       '<button class="link-btn" id="ptRules">كيف أجمع النجوم؟</button>' +
       '<div class="sech"><span>ألعابي ونجومي</span>' + (E.length > 15 ? '<button id="peMore">' + (peAll ? 'أقل' : 'الكل (' + E.length + ')') + '</button>' : '') + '</div>' +
       (list.length ? list.map((e, i) => peRow(e, i)).join('') : '<div class="gl empty" style="margin-top:8px">لم تجمع نجوماً بعد. العب أي لعبة فردية أو جماعية لتظهر هنا.</div>');
-    $('#ptPet').onclick = petSheet;
+    $('#ptPet').onclick = () => petSheet();
+    if ($('#ptPin')) $('#ptPin').onclick = () => pinSetSheet();
     bindAlbum(album());
     $('#ptCopy').onclick = () => copyHandle();
     $('#ptShare').onclick = () => shareHandle();
@@ -2778,7 +3151,9 @@
   function peRow(e, i) {
     const K = KIND[e.kind] || KIND.harf;
     let title, sub, tag;
-    if (e.type === 'kid') {
+    if (e.type === 'badge') {
+      const B = BADGE.find((x) => x.id === e.b) || { n: '', d: '' }; title = 'وسام «' + B.n + '» ' + (B.e || ''); sub = B.d + ' · ' + fmtDate(e.t); tag = '';
+    } else if (e.type === 'kid') {
       title = K.name; sub = (e.kind === 'trace' ? 'رسم ' + e.done + ' حروف' : 'أكمل ' + e.done + ' · أخطاء ' + e.miss) + ' · ' + (KID_LV[e.h.lv] ? KID_LV[e.h.lv].n : '') + ' · ' + fmtDate(e.t); tag = '';
     } else if (e.type === 'snake') {
       title = K.name; sub = e.score + ' نقطة · ' + e.words + ' كلمات · ' + (SN_LV[e.h.lv] ? SN_LV[e.h.lv].n : '') + ' · ' + fmtDate(e.t); tag = '';
@@ -2863,7 +3238,7 @@
       '<div class="flabel">كلمة اليوم</div><ul class="rules"><li>حللتها بمحاولة واحدة<b>6 ' + STAR + '</b></li><li>وكل محاولة إضافية تُنقص نجمة</li></ul>' +
       '<div class="flabel">ثعبان الحروف وصاروخ الحروف</div><ul class="rules"><li>كل كلمة تكملها<b>1 ' + STAR + '</b></li><li>الحد الأعلى في الجولة<b>10 ' + STAR + '</b></li></ul>' +
       '<div class="flabel">ركن الصغار</div><ul class="rules"><li>جولة بلا أخطاء تقريباً<b>5 ' + STAR + '</b></li><li>وكلما زادت الأخطاء قلّت النجوم، وأقلها<b>2 ' + STAR + '</b></li><li>ارسم الحرف: كل حرف ترسمه<b>1 ' + STAR + '</b></li></ul>' +
-      '<p>وكل لعبة تنهيها تعطيك ملصقاً في «ألبوم الملصقات»، وشخصيتك تكبر وتفتح إكسسوارات جديدة كلما جمعت نجوماً.</p>' +
+      '<p>وكل لعبة تنهيها تعطيك ملصقاً في «ألبوم الملصقات»، والأوسمة تعطيك نجوماً إضافية، وشخصيتك تكبر وتفتح شخصيات نادرة وإكسسوارات جديدة كلما جمعت نجوماً.</p>' +
       '<p>كل ' + HD.STEP + ' نجمة مستوى جديد، والمستويات بالحروف من «أ» إلى «ي».</p><button class="link-btn primary" id="ruOk">تم</button>', () => { $('#ruOk').onclick = closeSheet; });
   }
   async function copyHandle() {
@@ -3142,6 +3517,8 @@
     $('#setName').value = S.name || '';
     $('#setColor').innerHTML = COLORS.map((c, i) => '<button type="button" data-c="' + i + '" style="background:' + c + '" class="' + (i === S.color ? 'on' : '') + '" aria-label="لون ' + (i + 1) + '"></button>').join('');
     $$('#setColor button').forEach((b) => (b.onclick = () => { S.color = +b.dataset.c; save(); renderSettings(); if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: myColor() }); }));
+    if ($('#pinVal')) $('#pinVal').innerHTML = S.pinK ? (S.pinK === 'p' ? 'صور 🔒' : 'أرقام 🔒') : '<span style="color:var(--accent)">غير مضبوط</span>';
+    if ($('#whoVal')) $('#whoVal').textContent = Math.max(1, accts().length) + (accts().length > 1 ? ' لاعبين' : ' لاعب');
     if ($('#petVal')) $('#petVal').innerHTML = myAv('sm') + '<span>' + (S.pet && S.pet.a ? esc(PETS[S.pet.a].n) : 'اختر') + '</span>';
     $('#setSound').setAttribute('aria-checked', !!S.sound);
     $('#setVib').setAttribute('aria-checked', !!S.vib);
@@ -3155,7 +3532,10 @@
     renderDrive();
   }
   let nameT = 0;
-  $('#setPet').onclick = petSheet;
+  $('#setPet').onclick = () => petSheet();
+  $('#setPin').onclick = () => pinSetSheet();
+  $('#setWho').onclick = whoSheet;
+  $('#setCard').onclick = cardSheet;
   $('#setName').addEventListener('input', (e) => {
     S.name = e.target.value.trim().slice(0, 20); save();
     clearTimeout(nameT); nameT = setTimeout(() => { if (ptok() && S.name) api('/me', { a: 'me', tok: ptok(), name: S.name, color: myColor() }); }, 900);
@@ -3287,13 +3667,21 @@
   gdBoot();
   try { const prev = localStorage.getItem('harf-ver'); if (prev && prev !== VERSION) setTimeout(() => toast('تم تحديث حرف إلى الإصدار ' + VERSION), 600); localStorage.setItem('harf-ver', VERSION); } catch (e) {}
   // الدخول من الباركود أو الرابط: harf.wamdarc.com/#j=123456
-  const hm = /[#&]j=(\d{6})/.exec(location.hash), qm = /[#&]q=(\d{8})/.exec(location.hash), um = /[#&]u=([A-Za-z0-9-]{6,14})/.exec(location.hash);
+  const hm = /[#&]j=(\d{6})/.exec(location.hash), qm = /[#&]q=(\d{8})/.exec(location.hash), um = /[#&]u=([A-Za-z0-9-]{6,14})/.exec(location.hash), rm = /[#&]r=(\d{8})/.exec(location.hash);
   if (hm) { history.replaceState(null, '', location.pathname); openJoin(hm[1]); }
   else if (qm) { history.replaceState(null, '', location.pathname); openGroup(qm[1]); }
   else if (um) { history.replaceState(null, '', location.pathname); show('points'); addFriendSheet(um[1].toUpperCase()); }
+  else if (rm) { history.replaceState(null, '', location.pathname); setTimeout(() => cardLogin(rm[1]), 500); }
   else if (S.active && !gdReturn) enterGame(S.active.g, S.active.t, S.active.me);
   let browsing = false; try { browsing = sessionStorage.getItem('harf-browse') === '1'; } catch (e) {}
-  if (!hm && !qm && !um && !gdReturn && !S.active && !isStandalone() && gateSupported() && !browsing) openGate();
+  if (!hm && !qm && !um && !rm && !gdReturn && !S.active && !isStandalone() && gateSupported() && !browsing) openGate();
+  // 1.7: الترحيب (جهاز جديد أو لاعب جديد) وتذكير بضبط رمز جديد بعد الدخول ببطاقة الاسترجاع
+  setTimeout(() => {
+    if (hm || qm || um || rm || gdReturn || S.active || !$('#gate').hidden || $('#sheetBg').classList.contains('on')) return;
+    if (S.welcome || (!S.welcomed && !S.name && !S.games.length)) welcomeSheet();
+    else if (S.askPin) { S.askPin = 0; save(); confirmSheet('اختر رمزاً سرياً جديداً؟', 'دخلت ببطاقة الاسترجاع. اختر رمزاً سرياً جديداً لتدخل بيوزرك بعد ذلك.', 'اختر رمزي', () => setTimeout(() => pinSetSheet(), 300)); }
+  }, 900);
+  setTimeout(accSync, 3000);
   // ملفي: ينشأ لحاله ويرفع ألعاب الجهاز، ويتحدث مع الرجوع للتطبيق
   syncMe();
   window.addEventListener('online', () => syncMe());

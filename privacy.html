@@ -51,7 +51,7 @@ footer b{display:block;color:var(--text);font-size:15px;letter-spacing:.2em;dire
     <a class="back" href="./" id="backTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backTxt">حرف</span></a>
     <img src="icons/icon-192.png" alt="" width="76" height="76">
     <h1 id="ttl">سياسة الخصوصية</h1>
-    <p class="sub" id="sub">حرف | HARF · آخر تحديث: ١٠ ديسمبر ٢٠٢٦</p>
+    <p class="sub" id="sub">حرف | HARF · آخر تحديث: ١٢ ديسمبر ٢٠٢٦</p>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-l="ar" aria-pressed="true">العربية</button>
       <button type="button" data-l="en" aria-pressed="false">English</button>
@@ -106,6 +106,13 @@ footer b{display:block;color:var(--text);font-size:15px;letter-spacing:.2em;dire
       </ul>
       <h2><span>🎤</span>الكتابة بالصوت (اختيارية)</h2>
       <p>يستخدم زر الميكروفون خدمة التعرّف على الصوت المدمجة في متصفحك أو نظام جوالك، ولا يصلنا أي تسجيل صوتي.</p>
+      <h2><span>🔒</span>الرمز السري والدخول بيوزرك</h2>
+      <ul>
+        <li>يمكنك ضبط رمز سري (٤ أرقام أو ٤ صور) لحسابك، فتدخل به بيوزرك من أي جهاز. لا نحفظ الرمز نفسه، بل بصمة مشفّرة منه لا يمكن استرجاع الرمز منها.</li>
+        <li>بعد ٥ محاولات خاطئة يُوقف الدخول إلى الحساب مؤقتاً لحمايته.</li>
+        <li>لا يستطيع أحد غيرك تغيير رمزك، ولا مجموعة اللعب ولا صاحبها. إذا نسيته تستعيد حسابك ببطاقة الاسترجاع أو برمز الملف أو بـ Google Drive إن ربطته.</li>
+        <li>«مين يلعب؟» يحفظ أكثر من لاعب على الجهاز نفسه، وتبقى بيانات كل لاعب على جهازك وفي حسابه فقط.</li>
+      </ul>
       <h2><span>🧸</span>ركن الصغار</h2>
       <ul>
         <li>تُنطق الحروف والكلمات بصوت جهازك، ولا يُرسل شيء لذلك.</li>
@@ -184,6 +191,13 @@ footer b{display:block;color:var(--text);font-size:15px;letter-spacing:.2em;dire
       </ul>
       <h2><span>🎤</span>Voice typing (optional)</h2>
       <p>The mic button uses the speech recognition built into your browser or phone. No recording ever reaches us.</p>
+      <h2><span>🔒</span>Secret code and signing in with your username</h2>
+      <ul>
+        <li>You can set a secret code (4 digits or 4 pictures) for your account and use it with your username to sign in on any device. We never store the code itself, only an encrypted fingerprint of it that cannot be turned back into the code.</li>
+        <li>After 5 wrong attempts, sign-in to that account is paused for a while to protect it.</li>
+        <li>No one else can change your code — not your play group or its owner. If you forget it, recover your account with your recovery card, your profile code, or Google Drive if you linked it.</li>
+        <li>“Who’s playing?” keeps more than one player on the same device; each player’s data stays on your device and in their own account only.</li>
+      </ul>
       <h2><span>🧸</span>Kids’ corner</h2>
       <ul>
         <li>Letters and words are spoken by your device’s own voice; nothing is sent for this.</li>
@@ -221,7 +235,7 @@ footer b{display:block;color:var(--text);font-size:15px;letter-spacing:.2em;dire
 </div>
 <script>
 (function () {
-  var T = { ar: ['سياسة الخصوصية', 'حرف | HARF · آخر تحديث: ١٠ ديسمبر ٢٠٢٦', 'حرف'], en: ['Privacy Policy', 'حرف | HARF · Last updated: December 10, 2026', 'HARF'] };
+  var T = { ar: ['سياسة الخصوصية', 'حرف | HARF · آخر تحديث: ١٢ ديسمبر ٢٠٢٦', 'حرف'], en: ['Privacy Policy', 'حرف | HARF · Last updated: December 12, 2026', 'HARF'] };
   function set(l) {
     document.documentElement.lang = l; document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
     document.getElementById('ar').hidden = l !== 'ar'; document.getElementById('en').hidden = l !== 'en';
